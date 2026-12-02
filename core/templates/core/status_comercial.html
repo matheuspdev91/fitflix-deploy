@@ -1,0 +1,84 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block title %}Status Comercial — FitFlix{% endblock %}
+
+{% block content %}
+<div class="status-comercial-page">
+  <div class="status-comercial-card">
+
+    <header class="status-comercial-header">
+      <div class="status-comercial-brand">
+        <span class="status-comercial-logo" aria-hidden="true">
+          <i data-lucide="warehouse"></i>
+        </span>
+        <span class="status-comercial-brand-text">
+          <span class="status-comercial-brand-dot"></span>
+          FitFlix
+        </span>
+      </div>
+      <p class="status-comercial-subtitle">Estado do acesso comercial</p>
+    </header>
+
+    <div class="status-comercial-grid">
+      <div class="status-comercial-info">
+        <div class="status-comercial-item">
+          <span class="status-comercial-item-label">Perfil</span>
+          <span class="status-comercial-item-value">{{ status.tipo_usuario }}</span>
+        </div>
+        <div class="status-comercial-item">
+          <span class="status-comercial-item-label">Situação</span>
+          <span class="status-comercial-item-value">{{ status.situacao }}</span>
+        </div>
+        <div class="status-comercial-item status-comercial-item-access">
+          <span class="status-comercial-item-label">Acesso comercial</span>
+          <span class="status-comercial-item-value">
+            {% if status.tem_acesso_comercial %}
+              <span class="status-comercial-badge status-comercial-badge-ok">Permitido</span>
+            {% else %}
+              <span class="status-comercial-badge status-comercial-badge-block">Negado</span>
+            {% endif %}
+          </span>
+        </div>
+      </div>
+
+      <div class="status-comercial-detail">
+        <p class="status-comercial-detail-title">Mensagem</p>
+        <p class="status-comercial-detail-text">{{ status.mensagem }}</p>
+
+        {% if perfil_de_teste %}
+        <div class="status-comercial-item">
+          <span class="status-comercial-item-label">Trial</span>
+          <span class="status-comercial-item-value">
+            {% if perfil_de_teste.expirado %}
+              Vencido &mdash; {{ perfil_de_teste.expira_em|date:"d/m/Y H:i" }}
+            {% else %}
+              Ativo &mdash; expira em {{ perfil_de_teste.expira_em|date:"d/m/Y H:i" }}
+            {% endif %}
+          </span>
+        </div>
+        {% endif %}
+
+        {% if assinatura %}
+        <div class="status-comercial-item">
+          <span class="status-comercial-item-label">Assinatura</span>
+          <span class="status-comercial-item-value">
+            {{ assinatura.plano }} &mdash; {{ assinatura.get_status_display }}
+          </span>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="status-comercial-footer">
+
+      <p class="status-comercial-note">
+        Esta página informa seu estado comercial. O acesso a funcionalidades
+        pagas é concedido pelo decorator de acesso do FitFlix.
+      </p>
+    </div>
+  </div>
+
+
+  </div>
+{% endblock %}

@@ -533,6 +533,64 @@ class PagamentoAsaas(models.Model):
 # TESTE GRATUITO
 # =======================
 
+
+
+class Checkout(models.Model):
+    """Checkout hospedado no Asaas para pagamentos."""
+    asaas_checkout_id = models.CharField(
+        max_length=100, blank=True, null=True, unique=True
+    )
+    link = models.URLField(blank=True, max_length=500)
+    external_reference = models.CharField(max_length=200, unique=True)
+    plano = models.CharField(
+        max_length=20,
+        choices=[('MENSAL', 'Plano Mensal'), ('ANUAL', 'Plano Anual')],
+    )
+    ciclo = models.CharField(max_length=20)
+    valor = models.DecimalField(decimal_places=2, max_digits=10)
+    billing_type = models.CharField(max_length=30)
+    status = models.CharField(
+        max_length=20,
+        choices=[
+            ('CREATING', 'Criando'),
+            ('UNKNOWN', 'Resultado desconhecido'),
+            ('ACTIVE', 'Ativo'),
+            ('PAID', 'Pago'),
+            ('CONVERTED', 'Convertido'),
+            ('CANCELED', 'Cancelado'),
+            ('EXPIRED', 'Expirado'),
+            ('FAILED', 'Falhou'),
+        ],
+        default='CREATING',
+    )
+    criado_em = models.DateTimeField(auto_now_add=True)
+    atualizado_em = models.DateTimeField(auto_now=True)
+    link_expira_em = models.DateTimeField()
+    reserva_expira_em = models.DateTimeField()
+    desconhecido_expira_em = models.DateTimeField(blank=True, null=True)
+    tentativa_envio_iniciada_em = models.DateTimeField(blank=True, null=True)
+    falha_motivo = models.TextField(blank=True, null=True)
+    assinatura = models.ForeignKey(
+        'Assinatura', on_delete=models.SET_NULL, blank=True, null=True,
+        related_name='checkouts_origem',
+    )
+    usuario = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE,
+        related_name='checkouts',
+    )
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                name='unique_checkout_in_progress_per_usuario',
+                condition=models.Q(status__in=['CREATING', 'UNKNOWN', 'ACTIVE', 'PAID']),
+                fields=['usuario'],
+            ),
+        ]
+
+    def __str__(self):
+        return f'Checkout {self.external_reference} - {self.status}'
+
 class PerfilDeTeste(models.Model):
     STATUS_CHOICES = (
         ("ATIVO", "Ativo"),
