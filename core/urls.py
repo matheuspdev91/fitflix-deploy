@@ -136,4 +136,10 @@ urlpatterns = [
     views.criar_assinatura,
     name="criar_assinatura",
 ),
+
+    path(
+        "assinatura/status/",
+        views.assinatura_status,
+        name="assinatura_status",
+    ),
 ]

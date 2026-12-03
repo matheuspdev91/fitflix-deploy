@@ -95,6 +95,18 @@ class StatusComercialViewTests(TestCase):
         expected = reverse("core:painel_aluno", args=[self.user_aluno.aluno.id])
         self.assertEqual(response.url, expected)
 
+    def test_aluno_sem_registro_retorna_404(self):
+        user_model = get_user_model()
+        usuario = user_model.objects.create_user(
+            username="aluno_sem_aluno_status@example.com",
+            email="aluno_sem_aluno_status@example.com",
+            password="senha123",
+            tipo_usuario="ALUNO",
+        )
+        self.client.login(username=usuario.username, password="senha123")
+        response = self.client.get(reverse("core:assinatura_status"))
+        self.assertEqual(response.status_code, 404)
+
     def test_admin_retorna_403(self):
         self.client.login(username="admin_status@example.com", password="senha123")
         response = self.client.get(reverse("core:assinatura_status"))

@@ -1,5 +1,5 @@
 from django.core.exceptions import PermissionDenied
-from django.http import Http404, JsonResponse
+from django.http import Http404, JsonResponse, HttpResponseForbidden
 from core.services.asaas.subscription_service import SubscriptionService
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
@@ -30,6 +30,8 @@ from datetime import timedelta
 
 from core.services.asaas import WebhookHandler
 
+from core.services.comercial.status_service import ComercialStatusService
+
 from .models import (
     Aluno,
     Treino,
@@ -41,6 +43,8 @@ from .models import (
     AvaliacaoIdoso,
     ExercicioTreino,
     DivisaoTreino,
+    Assinatura,
+    PerfilDeTeste,
 )
 
 from .forms import (
@@ -1511,3 +1515,45 @@ def criar_assinatura(request):
         },
         status=201,
     )
+
+@login_required(redirect_field_name=None)
+def assinatura_status(request):
+    user = request.user
+    tipo_usuario = getattr(user, "tipo_usuario", None)
+
+    if tipo_usuario == "ALUNO":
+        try:
+            aluno = user.aluno
+        except Aluno.DoesNotExist:
+            raise Http404
+        return redirect("core:painel_aluno", aluno_id=aluno.id)
+
+    if tipo_usuario != "PERSONAL":
+        return HttpResponseForbidden()
+
+    service = ComercialStatusService()
+    status = service.get_status_comercial(user)
+
+    perfil_de_teste = None
+    try:
+        perfil_de_teste = user.perfil_de_teste
+    except PerfilDeTeste.DoesNotExist:
+        pass
+
+    assinatura = None
+    try:
+        assinatura = user.assinatura
+    except Assinatura.DoesNotExist:
+        pass
+
+    return render(
+        request,
+        "core/status_comercial.html",
+        {
+            "status": status,
+            "perfil_de_teste": perfil_de_teste,
+            "assinatura": assinatura,
+        },
+    )
+
+
