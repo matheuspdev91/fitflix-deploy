@@ -93,11 +93,11 @@ class CheckoutReservationService:
 
         try:
             with transaction.atomic():
-                # Bloqueia a linha do usuário pelo PK. Qualquer outro fluxo
-                # que altere a assinatura do mesmo usuário (futuro webhook
+                # Bloqueia a linha do usuário pelo PK primeiro (ordem: Usuario
+                # -> Assinatura -> Checkout). Qualquer outro fluxo que altere
+                # a assinatura do mesmo usuário (futuro webhook
                 # PAYMENT_RECEIVED) deve bloquear essa mesma linha antes de
-                # prosseguir, caso contrário este select_for_update não
-                # protege contra corrida.
+                # prosseguir.
                 usuario_bloqueado = (
                     Usuario.objects.select_for_update()
                     .filter(pk=user.pk)
@@ -106,13 +106,20 @@ class CheckoutReservationService:
                 if usuario_bloqueado is None:
                     raise ValidationError("Usuário não encontrado.")
 
-                # Verifica se já existe Assinatura ACTIVE para este usuário.
-                assinatura_ativa = (
-                    Assinatura.objects.filter(
-                        usuario=usuario_bloqueado, status="ACTIVE"
-                    ).exists()
+                # Bloqueia a assinatura do usuário antes de consultá-la,
+                # seguindo a ordem global: Usuario -> Assinatura -> Checkout.
+                assinatura_bloqueada = (
+                    Assinatura.objects
+                    .select_for_update()
+                    .filter(usuario=usuario_bloqueado)
+                    .first()
                 )
-                if assinatura_ativa:
+
+                # Verifica se já existe Assinatura ACTIVE para este usuário.
+                if (
+                    assinatura_bloqueada is not None
+                    and assinatura_bloqueada.status == "ACTIVE"
+                ):
                     raise ValidationError(
                         "Usuário já possui assinatura ativa. "
                         "Não é possível criar novo checkout."

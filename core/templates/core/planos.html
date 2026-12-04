@@ -1,0 +1,233 @@
+{% extends 'core/base.html' %}
+
+{% load static %}
+
+<link rel="stylesheet" href="{% static 'css/pages/planos.css' %}">
+
+{% block title %}Planos — FitFlix{% endblock %}
+{% block page_title %}Planos{% endblock %}
+
+{% block content %}
+<div class="planos-page">
+
+  <!-- Header -->
+  <header class="planos-header">
+    <div class="planos-brand">
+      <!-- Monograma FF metálico conforme asset visual -->
+      <svg class="planos-monograma" viewBox="0 0 120 120" aria-label="FitFlix">
+        <defs>
+          <linearGradient id="ff-metal" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" style="stop-color:#ffffff;stop-opacity:1" />
+            <stop offset="50%" style="stop-color:#8b949e;stop-opacity:1" />
+            <stop offset="100%" style="stop-color:#ffffff;stop-opacity:1" />
+          </linearGradient>
+          <filter id="ff-glow">
+            <feGaussianBlur stdDeviation="2.5" result="coloredBlur"/>
+            <feMerge>
+              <feMergeNode in="coloredBlur"/>
+              <feMergeNode in="SourceGraphic"/>
+            </feMerge>
+          </filter>
+        </defs>
+        <path d="M30,20 L90,20 L90,40 L55,40 L55,60 L30,60 Z" fill="url(#ff-metal)" />
+        <path d="M30,40 L30,60 L50,60 L50,40 Z" fill="url(#ff-metal)" />
+        <path d="M70,20 Q85,20 85,35 Q85,50 70,50 L70,70 L55,70 L55,50 Q55,35 70,35 Q85,35 85,20 Z" fill="url(#ff-metal)" />
+        <path d="M85,35 Q85,50 70,50 L70,70" fill="none" stroke="url(#ff-metal)" stroke-width="4" />
+      </svg>
+      <span class="planos-wordmark">FITFLIX</span>
+    </div>
+
+    <nav class="planos-nav" aria-label="Navegação principal">
+      <a href="{% url 'core:fitflix' %}" class="planos-nav-link">Dashboard</a>
+      <a href="{% url 'core:avaliacoes' %}" class="planos-nav-link">Avaliações</a>
+      <a href="{% url 'core:assinatura_status' %}" class="planos-nav-link">Status Comercial</a>
+      <a href="{% url 'core:planos' %}" class="planos-nav-link planos-nav-link--active" aria-current="page">Planos</a>
+    </nav>
+
+    <div class="planos-actions">
+      <button class="planos-icon-btn" aria-label="Notificações">
+        <i data-lucide="bell"></i>
+      </button>
+      <button class="planos-icon-btn" aria-label="Perfil">
+        <i data-lucide="user"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- Destaques -->
+  <div class="planos-highlights">
+    <div class="plano-highlight">
+      <i data-lucide="calendar"></i>
+      <div>
+        <strong>Teste gratuito de 7 dias</strong>
+        <p>Experimente o Fitflix por 7 dias. A cobrança só acontece após o período de teste.</p>
+      </div>
+    </div>
+    <div class="plano-highlight">
+      <i data-lucide="zap"></i>
+      <div>
+        <strong>Ativação segura via Asaas</strong>
+        <p>Processamento de pagamento com criptografia e conformidade PCI-DSS.</p>
+      </div>
+    </div>
+    <div class="plano-highlight">
+      <i data-lucide="smartphone"></i>
+      <div>
+        <strong>100% Responsivo</strong>
+        <p>Desktop e Mobile.</p>
+      </div>
+    </div>
+    <div class="plano-highlight">
+      <i data-lucide="shield-check"></i>
+      <div>
+        <strong>Regras comerciais preservadas</strong>
+        <p>Sem alteração nas políticas de ativação e renovação.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Aviso de trial (somente quando elegível) -->
+  {% if trial_elegivel %}
+  <div class="planos-aviso-trial" role="status" aria-live="polite">
+    <i data-lucide="gift"></i>
+    <strong>Você é elegível ao teste gratuito de 7 dias.</strong>
+    <p>Comece agora e experimente o Fitflix. A cobrança só acontece após o período de teste.</p>
+  </div>
+  {% else %}
+  <div class="planos-aviso-trial planos-aviso-trial--indisponivel" role="status" aria-live="polite">
+    <i data-lucide="alert-circle"></i>
+    <strong>Teste gratuito não disponível para sua conta.</strong>
+    <p>Você já utilizou o benefício ou não é elegível ao trial neste momento.</p>
+  </div>
+  {% endif %}
+
+  <!-- Painel de planos -->
+  <main class="planos-main">
+    <div class="planos-badge">PARA PROFISSIONAIS</div>
+
+    <h1 class="planos-title">Escolha o seu plano Fitflix</h1>
+    <p class="planos-subtitle">
+      Tenha acesso completo às ferramentas para avaliação física, acompanhamento e evolução dos seus alunos.
+    </p>
+
+    <div class="planos-grid">
+
+      <!-- Plano Mensal -->
+      <article class="plano-card" data-plano="MENSAL">
+        <div class="plano-card-header">
+          <h2 class="plano-card-name">Plano Mensal</h2>
+          <span class="plano-card-tag">Renovação automática</span>
+        </div>
+
+        <div class="plano-card-price">
+          <span class="plano-card-currency">R$</span>
+          <span class="plano-card-value">60,00</span>
+          <span class="plano-card-period">/mês</span>
+        </div>
+
+        <ul class="plano-card-features">
+          <li><i data-lucide="check-circle"></i> Acesso completo à plataforma</li>
+          <li><i data-lucide="check-circle"></i> Cadastros e avaliações ilimitadas</li>
+          <li><i data-lucide="check-circle"></i> Suporte por e-mail</li>
+        </ul>
+
+        <button class="plano-card-btn" data-plano="MENSAL" data-billing="CREDIT_CARD">
+          Assinar Plano Mensal
+        </button>
+      </article>
+
+      <!-- Plano Anual -->
+      <article class="plano-card plano-card--featured" data-plano="ANUAL">
+        <span class="plano-card-badge">Mais vantagem</span>
+
+        <div class="plano-card-header">
+          <h2 class="plano-card-name">Plano Anual</h2>
+          <span class="plano-card-tag">Renovação automática</span>
+        </div>
+
+        <div class="plano-card-price">
+          <span class="plano-card-currency">R$</span>
+          <span class="plano-card-value">500,00</span>
+          <span class="plano-card-period">/ano</span>
+        </div>
+
+        <div class="plano-card-saving">
+          <i data-lucide="percent"></i>
+          <span>Economize R$ 220,00</span>
+          <span class="plano-card-saving-detail">(R$ 41,67/mês)</span>
+        </div>
+
+        <ul class="plano-card-features">
+          <li><i data-lucide="check-circle"></i> Acesso completo à plataforma</li>
+          <li><i data-lucide="check-circle"></i> Cadastros e avaliações ilimitadas</li>
+          <li><i data-lucide="check-circle"></i> Suporte por e-mail</li>
+        </ul>
+
+        <button class="plano-card-btn plano-card-btn--featured" data-plano="ANUAL" data-billing="CREDIT_CARD">
+          Assinar Plano Anual <i data-lucide="arrow-right"></i>
+        </button>
+      </article>
+
+    </div>
+  </main>
+
+  <!-- Modal de escolha de pagamento -->
+  <div class="planos-modal" id="planos-pagamento-modal" style="display:none;" role="dialog" aria-modal="true" aria-labelledby="planos-modal-title">
+    <div class="planos-modal-overlay" id="planos-pagamento-overlay"></div>
+    <div class="planos-modal-panel" id="planos-pagamento-panel">
+      <button class="planos-modal-close" id="planos-pagamento-close" aria-label="Fechar">
+        <i data-lucide="x"></i>
+      </button>
+
+      <h2 class="planos-modal-title" id="planos-modal-title">Como deseja pagar?</h2>
+
+      <div class="planos-modal-metodos" id="planos-modal-metodos">
+        <!-- Métodos injetados por JS conforme o plano selecionado -->
+      </div>
+
+      <div class="planos-modal-alerta" id="planos-modal-alerta" style="display:none;">
+        <i data-lucide="alert-circle"></i>
+        <span id="planos-modal-alerta-msg"></span>
+      </div>
+
+      <div class="planos-modal-loading" id="planos-modal-loading" style="display:none;">
+        <div class="planos-spinner" role="status" aria-label="Processando"></div>
+        <p>Processando sua contratação...</p>
+      </div>
+
+      <div class="planos-modal-sucesso" id="planos-modal-sucesso" style="display:none;">
+        <i data-lucide="check-circle"></i>
+        <h3>Contratação iniciada!</h3>
+        <p id="planos-modal-sucesso-msg"></p>
+        <button class="planos-modal-btn planos-modal-btn--ok" id="planos-modal-btn-ver-status">
+          Ver status da assinatura
+        </button>
+      </div>
+
+      <div class="planos-modal-erro" id="planos-modal-erro" style="display:none;">
+        <i data-lucide="alert-triangle"></i>
+        <h3>Não foi possível concluir</h3>
+        <p id="planos-modal-erro-msg"></p>
+        <button class="planos-modal-btn planos-modal-btn--tentar" id="planos-modal-btn-tentar-novamente">
+          Tentar novamente
+        </button>
+      </div>
+
+      <div class="planos-modal-ambiguo" id="planos-modal-ambiguo" style="display:none;">
+        <i data-lucide="clock"></i>
+        <h3>Contratação em andamento</h3>
+        <p id="planos-modal-ambiguo-msg"></p>
+        <button class="planos-modal-btn planos-modal-btn--ok" id="planos-modal-btn-ambiguo-ok">
+          Ver status comercial
+        </button>
+      </div>
+    </div>
+  </div>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'js/planos.js' %}"></script>
+<script>lucide.createIcons();</script>
+{% endblock %}

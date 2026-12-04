@@ -42,7 +42,18 @@ class AsaasClient:
             return response.json()
         except requests.exceptions.RequestException as e:
             if hasattr(e, "response") and e.response is not None:
-                raise AsaasAPIError(f"Erro na API do Asaas: {e.response.text}")
+                # Criar AsaasAPIError primeiro para obter a versão sanitizada
+                # da mensagem, sem expor o corpo completo da resposta.
+                erro = AsaasAPIError(
+                    "Erro na API do Asaas.",
+                    status_code=e.response.status_code,
+                    response=e.response,
+                )
+                raise AsaasAPIError(
+                    erro.response_text_sanitizado or "Erro na API do Asaas.",
+                    status_code=e.response.status_code,
+                    response=e.response,
+                ) from e
             raise AsaasAPIError(f"Erro de comunicação com Asaas: {str(e)}")
 
     def get_account(self):
@@ -64,3 +75,7 @@ class AsaasClient:
     def get_payment(self, payment_id):
         """Retorna detalhes de um pagamento pelo ID."""
         return self._request("GET", f"/payments/{payment_id}")
+
+    def create_checkout(self, data):
+        """Cria um checkout hospedado no Asaas."""
+        return self._request("POST", "/checkouts", json=data)

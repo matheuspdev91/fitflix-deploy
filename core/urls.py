@@ -142,4 +142,34 @@ urlpatterns = [
         views.assinatura_status,
         name="assinatura_status",
     ),
+
+    path(
+        "api/checkout/criar/",
+        views.criar_checkout,
+        name="criar_checkout",
+    ),
+
+    path(
+        "planos/",
+        views.planos,
+        name="planos",
+    ),
+
+    path(
+        "assinatura/checkout/confirmado/",
+        views.checkout_confirmado,
+        name="checkout_confirmado",
+    ),
+
+    path(
+        "assinatura/checkout/cancelado/",
+        views.checkout_cancelado,
+        name="checkout_cancelado",
+    ),
+
+    path(
+        "assinatura/checkout/expirado/",
+        views.checkout_expirado,
+        name="checkout_expirado",
+    ),
 ]

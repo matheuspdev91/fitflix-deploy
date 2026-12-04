@@ -5,7 +5,7 @@ from decimal import Decimal
 from django.db import transaction
 
 from .client import AsaasClient
-from core.models import Assinatura
+from core.models import Assinatura, Usuario
 
 
 PLANOS = {
@@ -60,11 +60,24 @@ class SubscriptionService:
                 f"O plano {plano} ainda não possui preço configurado."
             )
 
+        # Bloqueia o Usuario primeiro, seguindo a ordem global:
+        # Usuario -> Assinatura. Isso serializa criações de assinatura
+        # para o mesmo usuário e evita race conditions.
+        usuario_bloqueado = (
+            Usuario.objects
+            .select_for_update()
+            .filter(pk=user.pk)
+            .first()
+        )
+        if usuario_bloqueado is None:
+            raise ValueError("Usuário não encontrado.")
+
         # Não permite criar outra assinatura enquanto
         # já existe uma assinatura pendente ou ativa.
         assinatura = (
             Assinatura.objects
-            .filter(usuario=user)
+            .select_for_update()
+            .filter(usuario=usuario_bloqueado)
             .first()
         )
 

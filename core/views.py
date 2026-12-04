@@ -10,7 +10,7 @@ from django.db.models import Q
 from django.utils import timezone
 from django.conf import settings
 from django.utils.http import url_has_allowed_host_and_scheme
-from urllib.parse import urlencode
+from urllib.parse import urlencode, urlparse
 from decimal import Decimal
 import secrets
 import string
@@ -30,7 +30,13 @@ from datetime import timedelta
 
 from core.services.asaas import WebhookHandler
 
+from core.services.asaas.checkout_orchestration_service import (
+    CheckoutOrchestrationService,
+)
+from core.services.asaas.subscription_service import PLANOS
+
 from core.services.comercial.status_service import ComercialStatusService
+from core.services.perfil_de_teste_service import PerfilDeTesteService
 
 from .models import (
     Aluno,
@@ -1555,5 +1561,180 @@ def assinatura_status(request):
             "assinatura": assinatura,
         },
     )
+
+
+@login_required
+@apenas_personal
+@require_POST
+@ratelimit(key='ip', rate='5/m', method='POST', block=True)
+def criar_checkout(request):
+    """Inicia a contratação de um checkout hospedado no Asaas.
+
+    Conecta a camada de apresentação ao CheckoutOrchestrationService.
+    Valida usuário, plano e forma de pagamento, orquestra reserva local
+    e criação remota, e redireciona para o checkout hospedado quando
+    disponível. Não ativa assinatura nem considera callback como
+    confirmação de pagamento.
+    """
+    try:
+        payload = json.loads(request.body)
+    except (json.JSONDecodeError, ValueError):
+        return JsonResponse({"error": "JSON inválido."}, status=400)
+
+    plano = payload.get("plano", "").strip().upper()
+    billing_type = payload.get("billing_type", "CREDIT_CARD").strip().upper()
+
+    # Validar plano conforme PLANOS.
+    if plano not in PLANOS:
+        return JsonResponse({"error": "Plano inválido."}, status=400)
+
+    # Apenas CREDIT_CARD nesta primeira jornada de checkout hospedado.
+    if billing_type != "CREDIT_CARD":
+        return JsonResponse(
+            {
+                "error": "Forma de pagamento não permitida. "
+                "Apenas CREDIT_CARD é aceito nesta versão."
+            },
+            status=400,
+        )
+
+    try:
+        service = CheckoutOrchestrationService()
+        checkout, criado, link = service.reservar_e_criar_checkout(
+            user=request.user,
+            plano=plano,
+            billing_type=billing_type,
+        )
+    except PermissionDenied:
+        return JsonResponse({"error": "Acesso negado."}, status=403)
+    except ValueError as exc:
+        return JsonResponse({"error": str(exc)}, status=400)
+    except Exception:
+        # Não expor informações internas do sistema/Asaas.
+        return JsonResponse(
+            {"error": "Não foi possível iniciar a contratação."},
+            status=502,
+        )
+
+    # Reserva ambígua (CREATING/UNKNOWN) sem link disponível:
+    # resposta segura, sem repetir POST ao Asaas.
+    if not link:
+        return JsonResponse(
+            {
+                "error": "Contratação já em andamento. "
+                "Tente novamente em instantes.",
+                "checkout_id": checkout.id,
+                "status": checkout.status,
+            },
+            status=202,
+        )
+
+    # Validação explícita do destino do checkout Asaas antes de expor
+    # o link ao frontend. Exige HTTPS e hostname exatamente asaas.com.
+    if not _eh_link_asaas_valido(link):
+        return JsonResponse(
+            {"error": "Não foi possível iniciar a contratação."},
+            status=502,
+        )
+
+    # Sucesso: retorna em JSON para o frontend navegar ao checkout hospedado.
+    # Não redireciona automaticamente do servidor para evitar problemas
+    # de redirect cross-origin via fetch.
+    return JsonResponse(
+        {
+            "success": True,
+            "link": link,
+            "checkout_id": checkout.id,
+            "message": "Checkout criado com sucesso.",
+        },
+        status=200,
+    )
+
+
+def _eh_link_asaas_valido(link):
+    """Valida que o link do checkout aponta para asaas.com em HTTPS.
+
+    Regras de segurança:
+    - Protocolo deve ser HTTPS.
+    - Hostname deve ser exatamente 'asaas.com' (rejeita
+      asaas.com.exemplo.com, app.asaas.com, etc.).
+    - Rejeita URLs com credenciais embutidas.
+    - Rejeita URLs sem hostname.
+    - Não confia em entrada do cliente: o link é construído pelo backend.
+    """
+    if not link or not isinstance(link, str):
+        return False
+
+    try:
+        partes = urlparse(link.strip())
+    except (ValueError, TypeError):
+        return False
+
+    if partes.scheme != "https":
+        return False
+
+    if not partes.netloc:
+        return False
+
+    if partes.username or partes.password:
+        return False
+
+    # Hostname deve ser exatamente asaas.com.
+    # urlparse normaliza o netloc para minúsculas.
+    if partes.hostname != "asaas.com":
+        return False
+
+    return True
+
+
+@login_required
+@apenas_personal
+def planos(request):
+    """Página de escolha de planos de assinatura Fitflix.
+
+    Apresenta os planos Mensal e Anual com valores e benefícios definidos
+    no backend (SubscriptionService.PLANOS) e inicia a jornada de
+    contratação conforme o método de pagamento escolhido:
+    - Cartão de crédito: checkout hospedado (/api/checkout/criar/).
+    - PIX e Boleto: temporariamente indisponíveis.
+
+    Disponibiliza ao template a elegibilidade real do trial gratuito de 7
+    dias, conforme as regras existentes em PerfilDeTesteService.
+    """
+    service = PerfilDeTesteService()
+    trial_elegivel = service.elegivel(request.user)
+
+    return render(
+        request,
+        "core/planos.html",
+        {"trial_elegivel": trial_elegivel},
+    )
+
+
+def checkout_confirmado(request):
+    """Retorno do navegador após checkout hospedado confirmado.
+
+    Página informativa apenas. Não confirma pagamento, não altera
+    Checkout, Assinatura, PagamentoAsaas nem trial. A confirmação
+    financeira é responsabilidade exclusiva do WebhookHandler via
+    PAYMENT_RECEIVED válido.
+    """
+    return render(request, "core/checkout_confirmado.html")
+
+
+def checkout_cancelado(request):
+    """Retorno do navegador após checkout hospedado cancelado pelo usuário.
+
+    Página informativa apenas. Não altera nenhum estado comercial.
+    """
+    return render(request, "core/checkout_cancelado.html")
+
+
+def checkout_expirado(request):
+    """Retorno do navegador após checkout hospedado expirado.
+
+    Página informativa apenas. Não altera nenhum estado comercial.
+    """
+    return render(request, "core/checkout_expirado.html")
 
 

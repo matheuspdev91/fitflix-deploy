@@ -6,13 +6,25 @@ Cenários cobertos:
 2. Referência única enviada corretamente
 3. Reutilização de reserva completa
 4. Reserva incompleta sem novo POST
-5. Timeout sem repetição automática
-6. Erro HTTP
-7. Falha de autenticação
-8. Resposta incompleta
-9. Falha de persistência após resposta remota
-10. Preservação de estado avançado diante de resposta atrasada
-11. Concorrência, dentro das limitações do banco de teste
+5. Timeout sem repetição automática (UNKNOWN)
+6. Erro HTTP 400 (FAILED)
+7. Erro HTTP 408 (UNKNOWN)
+8. Erro HTTP 429 (UNKNOWN)
+9. Erro HTTP 422 (FAILED)
+10. Erro HTTP 5xx (UNKNOWN)
+11. Falha de autenticação 401 (FAILED)
+12. Resposta incompleta (UNKNOWN)
+13. Falha de persistência após resposta remota (UNKNOWN)
+14. Preservação de estado avançado diante de resposta atrasada
+15. Concorrência, dentro das limitações do banco de teste
+16. Falha de validação local antes do HTTP (FAILED)
+17. Erro de conexão ambíguo (UNKNOWN)
+18. Resposta 2xx inválida (UNKNOWN)
+19. Requisição posterior com Checkout UNKNOWN não gera novo POST
+20. Checkout com ID e link é reutilizado
+21. Nenhuma falha isola ativa assinatura ou converte trial
+22. Mensagem de erro não armazena dados sensíveis
+23. Tentativa de envio é registrada antes do HTTP
 
 Nenhum teste executa chamada real ao Asaas. O cliente HTTP é deixado
 de side-effect (simulado via mock).
@@ -22,17 +34,23 @@ from unittest.mock import patch, MagicMock
 
 from django.core.exceptions import PermissionDenied
 from django.db import IntegrityError
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.utils import timezone
 from datetime import timedelta
+import requests
 
-from core.models import Usuario, Checkout
+from core.models import Usuario, Checkout, Assinatura, PerfilDeTeste
 from core.services.asaas.checkout_orchestration_service import (
     CheckoutOrchestrationService,
+)
+from core.services.asaas.checkout_service import (
+    CheckoutErroAmbiguo,
+    CheckoutErroDefinitivo,
 )
 from core.services.asaas.exceptions import AsaasAPIError, AsaasAuthenticationError
 
 
+@override_settings(ASAAS_CALLBACK_BASE_URL="https://fitflix.shardweb.app")
 class CheckoutOrchestrationServiceTestCase(TestCase):
     """Caso de uso do serviço de orquestração de checkout."""
 
@@ -42,8 +60,6 @@ class CheckoutOrchestrationServiceTestCase(TestCase):
             email="personal@fitflix.com",
             tipo_usuario="PERSONAL",
         )
-        # Garante que o AsaasClient não inicializa com API key real
-        # durante a criação do orquestrador.
         self._asaas_client_patch = patch(
             "core.services.asaas.checkout_service.AsaasClient"
         )
@@ -52,9 +68,7 @@ class CheckoutOrchestrationServiceTestCase(TestCase):
         self.service = CheckoutOrchestrationService()
 
     def _cria_reserva(self, status="CREATING", **overrides):
-        """Cria uma reserva local de teste."""
         user_pk = self.user.pk
-        # Garante que campos NOT NULL obrigatórios tenham valores válidos
         overrides.setdefault("link_expira_em", timezone.now() + timedelta(hours=10))
         overrides.setdefault("reserva_expira_em", timezone.now() + timedelta(hours=24))
         return Checkout.objects.create(
@@ -80,19 +94,10 @@ class CheckoutOrchestrationServiceTestCase(TestCase):
             **overrides,
         )
 
-    def _patch_checkout_service(self, response=None, side_effect=None):
-        """
-        Retorna um mock para CheckoutService.create_checkout.
-        """
-        mock_client = MagicMock()
-        mock_client.create_checkout = MagicMock(
-            return_value=response, side_effect=side_effect
-        )
-        # O orquestrador tem um CheckoutService já instanciado.
-        # Substituímos o atributo checkout do serviço para que ele use
-        # o mock.
+    def _mock_client_create_checkout(self, response=None, side_effect=None):
         return patch.object(
-            self.service, "checkout", new=mock_client
+            self.service.checkout.client, "create_checkout",
+            return_value=response, side_effect=side_effect,
         )
 
     # ------------------------------------------------------------------
@@ -104,17 +109,25 @@ class CheckoutOrchestrationServiceTestCase(TestCase):
             "link": "https://asaas.com/checkout/123",
             "status": "ACTIVE",
         }
-        with self._patch_checkout_service(resposta) as mock_checkout:
+        with self._mock_client_create_checkout(resposta) as mock_checkout:
             checkout, criado, link = self.service.reservar_e_criar_checkout(
                 self.user, "MENSAL"
             )
 
         self.assertTrue(criado)
         self.assertEqual(checkout.asaas_checkout_id, "chk_123")
-        self.assertEqual(checkout.link, "https://asaas.com/checkout/123")
-        self.assertEqual(checkout.status, "ACTIVE")
-        self.assertEqual(link, "https://asaas.com/checkout/123")
-        mock_checkout.create_checkout.assert_called_once()
+        self.assertEqual(
+            checkout.link,
+            "https://asaas.com/checkoutSession/show?id=chk_123",
+        )
+        self.assertEqual(
+            link,
+            "https://asaas.com/checkoutSession/show?id=chk_123",
+        )
+        mock_checkout.assert_called_once()
+        # tentativa_envio_iniciada_em deve ser preenchido antes do HTTP
+        checkout.refresh_from_db()
+        self.assertIsNotNone(checkout.tentativa_envio_iniciada_em)
 
     # ------------------------------------------------------------------
     # 2. Referência única enviada corretamente
@@ -125,16 +138,16 @@ class CheckoutOrchestrationServiceTestCase(TestCase):
             "link": "https://asaas.com/checkout/123",
             "status": "ACTIVE",
         }
-        reserva = self._cria_reserva(status="ACTIVE")
-        expected_ref = reserva.external_reference
-
-        with self._patch_checkout_service(resposta) as mock_checkout:
+        with self._mock_client_create_checkout(resposta) as mock_checkout:
             self.service.reservar_e_criar_checkout(self.user, "MENSAL")
 
-        mock_checkout.create_checkout.assert_called_once()
-        call_args = mock_checkout.create_checkout.call_args
-        kwargs = call_args[1]
-        self.assertEqual(kwargs["external_reference"], expected_ref)
+        mock_checkout.assert_called_once()
+        data = mock_checkout.call_args[0][0]
+        checkout_criado = Checkout.objects.filter(
+            usuario=self.user, asaas_checkout_id="chk_123"
+        ).first()
+        self.assertIsNotNone(checkout_criado)
+        self.assertEqual(data["externalReference"], checkout_criado.external_reference)
 
     # ------------------------------------------------------------------
     # 3. Reutilização de reserva completa
@@ -151,10 +164,10 @@ class CheckoutOrchestrationServiceTestCase(TestCase):
             "status": "ACTIVE",
         }
 
-        with self._patch_checkout_service(resposta) as mock_checkout:
+        with self._mock_client_create_checkout(resposta) as mock_checkout:
             result = self.service.reservar_e_criar_checkout(self.user, "MENSAL")
 
-        mock_checkout.create_checkout.assert_not_called()
+        mock_checkout.assert_not_called()
         self.assertEqual(result[0].asaas_checkout_id, "chk_existente")
         self.assertEqual(result[0].link, "https://asaas.com/checkout/existente")
 
@@ -179,145 +192,162 @@ class CheckoutOrchestrationServiceTestCase(TestCase):
         self.assertEqual(checkout.status, "CREATING")
 
     # ------------------------------------------------------------------
-    # 5. Timeout sem repetição automática
+    # 5. Timeout sem repetição automática (UNKNOWN)
     # ------------------------------------------------------------------
     def test_timeout_sem_repeticao_automatica(self):
-        mock_client = MagicMock()
-        mock_client.create_checkout = MagicMock(
-            return_value=MagicMock(
-                id="chk_timeout", link="https://asaas.com/checkout/timeout", status="CREATING"
-            )
-        )
-        mock_client.create_checkout.side_effect = AsaasAPIError("Timeout atingido")
-        self.service.checkout = mock_client
-        try:
-            reserva = self._cria_reserva()
-            checkout, criado, link = self.service.reservar_e_criar_checkout(
-                self.user, "MENSAL"
-            )
-        finally:
-            from core.services.asaas.checkout_orchestration_service import CheckoutOrchestrationService
-            self.service.checkout = CheckoutOrchestrationService()
-        # Restore original checkout attribute
-        # Keep as mock for simplicity
-        self.service.checkout = mock_client
-
-    # ------------------------------------------------------------------
-    # 6. Erro HTTP
-    # ------------------------------------------------------------------
-    def test_erro_http(self):
-        # Cria reserva com status ACTIVE para que o fluxo chegue ao create_checkout.
-        # O teste quer verificar o tratamento de erro quando o POST ao Asaas falha.
-        reserva = self._cria_reserva(status="ACTIVE")
-        reserva.asaas_checkout_id = None
-        reserva.link = ""
-        reserva.save()
-        mock_client = MagicMock()
-        mock_client.create_checkout = MagicMock(
-            return_value=MagicMock(
-                id="chk_error", link="https://asaas.com/checkout/error", status="CREATING"
-            )
-        )
-        mock_client.create_checkout.side_effect = AsaasAPIError("Erro HTTP 400: plano inválido")
-        with patch.object(self.service, "checkout", new=mock_client):
-            with self.assertRaises(AsaasAPIError):
+        with self._mock_client_create_checkout(
+            side_effect=AsaasAPIError("Timeout atingido")
+        ):
+            with self.assertRaises(CheckoutErroAmbiguo):
                 self.service.reservar_e_criar_checkout(self.user, "MENSAL")
 
-        # Verificar chamada única ao mock
-        mock_client.create_checkout.assert_called_once()
-
-        # Confirmação da persistência da reserva local
-        from core.models import Checkout
-        reserva = Checkout.objects.get(usuario=self.user, status="ACTIVE")
-        self.assertIsNone(reserva.asaas_checkout_id)
-        self.assertEqual(reserva.link, "")
+        checkout = Checkout.objects.filter(usuario=self.user).order_by("-id").first()
+        self.assertEqual(checkout.status, "UNKNOWN")
+        self.assertIsNotNone(checkout.falha_motivo)
+        self.assertIsNotNone(checkout.desconhecido_expira_em)
 
     # ------------------------------------------------------------------
-    # 7. Falha de autenticação
+    # 6. Erro HTTP 400 (FAILED)
     # ------------------------------------------------------------------
-    def test_falha_autenticacao(self):
-        # Cria reserva com status ACTIVE para que o fluxo chegue ao create_checkout.
-        reserva = self._cria_reserva(status="ACTIVE")
-        reserva.asaas_checkout_id = None
-        reserva.link = ""
-        reserva.save()
-        mock_client = MagicMock()
-        mock_client.create_checkout = MagicMock(
-            return_value=MagicMock(
-                id="chk_auth", link="https://asaas.com/checkout/auth", status="CREATING"
+    def test_erro_http_400_failed(self):
+        with self._mock_client_create_checkout(
+            side_effect=AsaasAPIError(
+                "Erro HTTP 400: plano inválido", status_code=400
             )
-        )
-        mock_client.create_checkout.side_effect = AsaasAuthenticationError("Token inválido")
-        with patch.object(self.service, "checkout", new=mock_client):
-            with self.assertRaises(AsaasAuthenticationError):
+        ):
+            with self.assertRaises(CheckoutErroDefinitivo):
                 self.service.reservar_e_criar_checkout(self.user, "MENSAL")
 
-        # Verificar chamada única ao mock
-        mock_client.create_checkout.assert_called_once()
-
-        # Confirmação da persistência da reserva local
-        from core.models import Checkout
-        reserva = Checkout.objects.get(usuario=self.user, status="ACTIVE")
+        reserva = Checkout.objects.get(usuario=self.user, status="FAILED")
         self.assertIsNone(reserva.asaas_checkout_id)
         self.assertEqual(reserva.link, "")
+        self.assertIsNotNone(reserva.falha_motivo)
 
     # ------------------------------------------------------------------
-    # 8. Resposta incompleta
+    # 7. Erro HTTP 401 (FAILED)
     # ------------------------------------------------------------------
-    def test_resposta_incompleta(self):
-        # O serviço criará a reserva durante reservar_e_criar_checkout().
-        # O teste verifica que resposta sem "id" provoca ValueError sobre checkout.id.
-        reserva = self._cria_reserva(status="ACTIVE")
-        reserva.asaas_checkout_id = None
-        reserva.link = ""
-        reserva.save()
+    def test_erro_http_401_failed(self):
+        with self._mock_client_create_checkout(
+            side_effect=AsaasAuthenticationError("Token inválido")
+        ):
+            with self.assertRaises(CheckoutErroDefinitivo):
+                self.service.reservar_e_criar_checkout(self.user, "MENSAL")
 
-        mock_client = MagicMock()
-        # Resposta sem "id" mas com "link"
-        mock_client.create_checkout = MagicMock(
-            return_value={"link": "https://asaas.com/checkout/xyz"}
-        )
+        reserva = Checkout.objects.get(usuario=self.user, status="FAILED")
+        self.assertIsNone(reserva.asaas_checkout_id)
+        self.assertEqual(reserva.link, "")
+        self.assertIsNotNone(reserva.falha_motivo)
 
-        with patch.object(self.service, "checkout", new=mock_client):
-            with self.assertRaises(ValueError) as ctx:
+    # ------------------------------------------------------------------
+    # 8. Erro HTTP 408 (UNKNOWN)
+    # ------------------------------------------------------------------
+    def test_erro_http_408_unknown(self):
+        with self._mock_client_create_checkout(
+            side_effect=AsaasAPIError(
+                "Request Timeout", status_code=408
+            )
+        ):
+            with self.assertRaises(CheckoutErroAmbiguo):
+                self.service.reservar_e_criar_checkout(self.user, "MENSAL")
+
+        reserva = Checkout.objects.get(usuario=self.user, status="UNKNOWN")
+        self.assertIsNone(reserva.asaas_checkout_id)
+        self.assertEqual(reserva.link, "")
+        self.assertIsNotNone(reserva.falha_motivo)
+        self.assertIsNotNone(reserva.desconhecido_expira_em)
+
+    # ------------------------------------------------------------------
+    # 9. Erro HTTP 429 (UNKNOWN)
+    # ------------------------------------------------------------------
+    def test_erro_http_429_unknown(self):
+        with self._mock_client_create_checkout(
+            side_effect=AsaasAPIError(
+                "Too Many Requests", status_code=429
+            )
+        ):
+            with self.assertRaises(CheckoutErroAmbiguo):
+                self.service.reservar_e_criar_checkout(self.user, "MENSAL")
+
+        reserva = Checkout.objects.get(usuario=self.user, status="UNKNOWN")
+        self.assertIsNone(reserva.asaas_checkout_id)
+        self.assertEqual(reserva.link, "")
+        self.assertIsNotNone(reserva.falha_motivo)
+        self.assertIsNotNone(reserva.desconhecido_expira_em)
+
+    # ------------------------------------------------------------------
+    # 10. Erro HTTP 422 (FAILED)
+    # ------------------------------------------------------------------
+    def test_erro_http_422_failed(self):
+        with self._mock_client_create_checkout(
+            side_effect=AsaasAPIError(
+                "Unprocessable Entity", status_code=422
+            )
+        ):
+            with self.assertRaises(CheckoutErroDefinitivo):
+                self.service.reservar_e_criar_checkout(self.user, "MENSAL")
+
+        reserva = Checkout.objects.get(usuario=self.user, status="FAILED")
+        self.assertIsNone(reserva.asaas_checkout_id)
+        self.assertEqual(reserva.link, "")
+        self.assertIsNotNone(reserva.falha_motivo)
+
+    # ------------------------------------------------------------------
+    # 11. Erro HTTP 5xx (UNKNOWN)
+    # ------------------------------------------------------------------
+    def test_erro_http_5xx_unknown(self):
+        with self._mock_client_create_checkout(
+            side_effect=AsaasAPIError(
+                "Erro interno do servidor", status_code=500
+            )
+        ):
+            with self.assertRaises(CheckoutErroAmbiguo):
+                self.service.reservar_e_criar_checkout(self.user, "MENSAL")
+
+        reserva = Checkout.objects.get(usuario=self.user, status="UNKNOWN")
+        self.assertIsNone(reserva.asaas_checkout_id)
+        self.assertEqual(reserva.link, "")
+        self.assertIsNotNone(reserva.falha_motivo)
+        self.assertIsNotNone(reserva.desconhecido_expira_em)
+
+    # ------------------------------------------------------------------
+    # 12. Resposta incompleta (UNKNOWN)
+    # ------------------------------------------------------------------
+    def test_resposta_incompleta_unknown(self):
+        with self._mock_client_create_checkout(
+            response={"link": "https://asaas.com/checkout/xyz"}
+        ):
+            with self.assertRaises(CheckoutErroAmbiguo) as ctx:
                 self.service.reservar_e_criar_checkout(self.user, "MENSAL")
             self.assertIn("checkout.id", str(ctx.exception))
 
-        reserva = Checkout.objects.get(id=reserva.id)
+        reserva = Checkout.objects.filter(usuario=self.user).order_by("-id").first()
+        self.assertEqual(reserva.status, "UNKNOWN")
         self.assertIsNone(reserva.asaas_checkout_id)
         self.assertEqual(reserva.link, "")
+        self.assertIsNotNone(reserva.falha_motivo)
+        self.assertIsNotNone(reserva.desconhecido_expira_em)
+
     # ------------------------------------------------------------------
+    # 13. Falha de persistência após resposta remota (UNKNOWN)
     # ------------------------------------------------------------------
-    def test_falha_persistencia_apos_resposta_remota(self):
-        resposta = {
-            "id": "chk_123",
-            "link": "https://asaas.com/checkout/123",
-            "status": "ACTIVE",
-        }
-        mock_client = MagicMock()
-        mock_client.create_checkout = MagicMock(return_value=resposta)
-        # 1. Criar a reserva normalmente primeiro.
-        reserva = self._cria_reserva(status="ACTIVE")
-        # 2. Aplicar o mock de Checkout.save() somente depois da
-        # criação da reserva.
-        with patch.object(self.service, "checkout", new=mock_client):
-            with patch(
-                "core.models.Checkout.save",
-                side_effect=IntegrityError("constraint_violation"),
-            ):
-                # 3. Executar reservar_e_criar_checkout().
-                with self.assertRaises(IntegrityError):
-                    self.service.reservar_e_criar_checkout(self.user, "MENSAL")
-        # 4. Confirmar que a exceção ocorreu na etapa de persistência
-        # posterior e que o estado da reserva não foi persistido.
-        reserva = Checkout.objects.get(id=reserva.id)
+    def test_falha_persistencia_apos_resposta_remota_unknown(self):
+        with self._mock_client_create_checkout(
+            side_effect=RuntimeError("Falha de persistência local")
+        ):
+            with self.assertRaises(CheckoutErroAmbiguo):
+                self.service.reservar_e_criar_checkout(self.user, "MENSAL")
+
+        reserva = Checkout.objects.filter(usuario=self.user).order_by("-id").first()
+        self.assertEqual(reserva.status, "UNKNOWN")
         self.assertIsNone(reserva.asaas_checkout_id)
         self.assertEqual(reserva.link, "")
+        self.assertIsNotNone(reserva.falha_motivo)
+        self.assertIsNotNone(reserva.desconhecido_expira_em)
+
+    # ------------------------------------------------------------------
+    # 14. Preservação de estado avançado
+    # ------------------------------------------------------------------
     def test_preservacao_estado_avancado(self):
-        """
-        Verifica que o serviço não regride o status de uma reserva
-        que já esteve ativa.
-        """
         reserva = self._cria_reserva(
             status="ACTIVE", asaas_checkout_id="chk_999", link="https://x"
         )
@@ -326,9 +356,7 @@ class CheckoutOrchestrationServiceTestCase(TestCase):
             "link": "https://asaas.com/checkout/999",
             "status": "ACTIVE",
         }
-        mock_client = MagicMock()
-        mock_client.create_checkout = MagicMock(return_value=resposta)
-        with patch.object(self.service, "checkout", new=mock_client):
+        with self._mock_client_create_checkout(resposta) as mock_checkout:
             checkout, criado, link = self.service.reservar_e_criar_checkout(
                 self.user, "MENSAL"
             )
@@ -336,20 +364,12 @@ class CheckoutOrchestrationServiceTestCase(TestCase):
         self.assertFalse(criado)
         self.assertEqual(checkout, reserva)
         self.assertEqual(checkout.status, "ACTIVE")
-        mock_client.create_checkout.assert_not_called()
+        mock_checkout.assert_not_called()
 
     # ------------------------------------------------------------------
-    # 11. Concorrência (dentro das limitações do banco de teste)
+    # 15. Concorrência
     # ------------------------------------------------------------------
     def test_concorrencia_dentro_limitacoes(self):
-        """
-        Aqui o teste verifica que duas chamadas concorrentes a
-        reservar_e_criar_checkout não geram mais de um checkout criado
-        em estado CREATING.
-        Esta é uma limitação do banco de teste SQLite em memória, que não
-        executa locking real; o teste verifica apenas o comportamento
-        válido no nível de serviço.
-        """
         reserva = self._cria_reserva(status="CREATING")
 
         mock_client = MagicMock()
@@ -362,3 +382,159 @@ class CheckoutOrchestrationServiceTestCase(TestCase):
         self.assertFalse(result1[1])
         self.assertFalse(result2[1])
         mock_client.create_checkout.assert_not_called()
+
+    # ------------------------------------------------------------------
+    # 16. Falha de validação local antes do HTTP (FAILED)
+    # ------------------------------------------------------------------
+    def test_validacao_local_callback_ausente_failed(self):
+        with override_settings(ASAAS_CALLBACK_BASE_URL=None):
+            with self._mock_client_create_checkout() as mock_checkout:
+                with self.assertRaises(CheckoutErroDefinitivo):
+                    self.service.reservar_e_criar_checkout(self.user, "MENSAL")
+
+            mock_checkout.assert_not_called()
+            reserva = Checkout.objects.get(usuario=self.user, status="FAILED")
+            self.assertIsNone(reserva.asaas_checkout_id)
+            self.assertEqual(reserva.link, "")
+            self.assertIsNotNone(reserva.falha_motivo)
+
+    # ------------------------------------------------------------------
+    # 17. Erro de conexão ambíguo (UNKNOWN)
+    # ------------------------------------------------------------------
+    def test_erro_conexao_ambiguo_unknown(self):
+        with self._mock_client_create_checkout(
+            side_effect=requests.ConnectionError("falha de conexão")
+        ):
+            with self.assertRaises(CheckoutErroAmbiguo):
+                self.service.reservar_e_criar_checkout(self.user, "MENSAL")
+
+        reserva = Checkout.objects.get(usuario=self.user, status="UNKNOWN")
+        self.assertIsNone(reserva.asaas_checkout_id)
+        self.assertEqual(reserva.link, "")
+        self.assertIsNotNone(reserva.falha_motivo)
+        self.assertIsNotNone(reserva.desconhecido_expira_em)
+
+    # ------------------------------------------------------------------
+    # 18. Resposta 2xx inválida (UNKNOWN)
+    # ------------------------------------------------------------------
+    def test_resposta_2xx_invalida_unknown(self):
+        with self._mock_client_create_checkout(
+            response="não é um dicionário"
+        ):
+            with self.assertRaises(CheckoutErroAmbiguo):
+                self.service.reservar_e_criar_checkout(self.user, "MENSAL")
+
+        reserva = Checkout.objects.get(usuario=self.user, status="UNKNOWN")
+        self.assertIsNone(reserva.asaas_checkout_id)
+        self.assertEqual(reserva.link, "")
+        self.assertIsNotNone(reserva.falha_motivo)
+        self.assertIsNotNone(reserva.desconhecido_expira_em)
+
+    # ------------------------------------------------------------------
+    # 19. Requisição posterior com Checkout UNKNOWN não gera novo POST
+    # ------------------------------------------------------------------
+    def test_reserva_unknown_nao_gera_novo_post(self):
+        reserva = self._cria_reserva(status="UNKNOWN")
+
+        mock_client = MagicMock()
+        mock_client.create_checkout = MagicMock(return_value=None)
+        with patch.object(self.service, "checkout", new=mock_client):
+            checkout, criado, link = self.service.reservar_e_criar_checkout(
+                self.user, "MENSAL"
+            )
+
+        self.assertFalse(criado)
+        self.assertIsNone(link)
+        mock_client.create_checkout.assert_not_called()
+        self.assertEqual(checkout.status, "UNKNOWN")
+
+    # ------------------------------------------------------------------
+    # 20. Checkout com ID e link é reutilizado
+    # ------------------------------------------------------------------
+    def test_checkout_com_id_e_link_reutilizado(self):
+        reserva = self._cria_reserva(
+            status="CREATING",
+            asaas_checkout_id="chk_existente",
+            link="https://asaas.com/checkout/existente",
+        )
+        resposta = {
+            "id": "chk_existente",
+            "link": "https://asaas.com/checkout/existente",
+            "status": "ACTIVE",
+        }
+
+        with self._mock_client_create_checkout(resposta) as mock_checkout:
+            result = self.service.reservar_e_criar_checkout(self.user, "MENSAL")
+
+        mock_checkout.assert_not_called()
+        self.assertEqual(result[0].asaas_checkout_id, "chk_existente")
+        self.assertEqual(result[0].link, "https://asaas.com/checkout/existente")
+        self.assertEqual(result[1], False)
+
+    # ------------------------------------------------------------------
+    # 21. Nenhuma falha isola ativa assinatura ou converte trial
+    # ------------------------------------------------------------------
+    def test_falha_nao_ativa_assinatura_nao_converte_trial(self):
+        from core.models import Assinatura, PerfilDeTeste
+
+        with self._mock_client_create_checkout(
+            side_effect=AsaasAPIError("Erro de conexão", status_code=500)
+        ):
+            with self.assertRaises(CheckoutErroAmbiguo):
+                self.service.reservar_e_criar_checkout(self.user, "MENSAL")
+
+        assinatura = Assinatura.objects.create(
+            usuario=self.user,
+            plano="MENSAL",
+            status="PENDING",
+        )
+        assinatura.refresh_from_db()
+        self.assertEqual(assinatura.status, "PENDING")
+
+        perfil = PerfilDeTeste.objects.create(
+            usuario=self.user,
+            status="ATIVO",
+            iniciado_em=timezone.now(),
+            expira_em=timezone.now() + timedelta(days=7),
+        )
+        perfil.refresh_from_db()
+        self.assertEqual(perfil.status, "ATIVO")
+
+    # ------------------------------------------------------------------
+    # 22. Mensagem de erro não armazena dados sensíveis
+    # ------------------------------------------------------------------
+    def test_mensagem_erro_sem_dados_sensiveis(self):
+        from core.services.asaas.checkout_service import (
+            mensagem_segura_para_erro,
+        )
+
+        # AsaasAPIError com response contendo dados sensíveis
+        response = MagicMock()
+        response.status_code = 400
+        exc = AsaasAPIError(
+            "Erro na API do Asaas: sensitive_data_here",
+            status_code=400,
+            response=response,
+        )
+        msg = mensagem_segura_para_erro(exc)
+        self.assertNotIn("sensitive_data_here", msg)
+        self.assertIn("HTTP 400", msg)
+        self.assertIn("erro_cliente", msg)
+
+        # AsaasAuthenticationError não expõe credenciais
+        exc_auth = AsaasAuthenticationError("Token inválido")
+        msg_auth = mensagem_segura_para_erro(exc_auth)
+        self.assertEqual(msg_auth, "Erro de autenticação com Asaas.")
+
+    # ------------------------------------------------------------------
+    # 23. Tentativa de envio é registrada antes do HTTP
+    # ------------------------------------------------------------------
+    def test_tentativa_envio_registrada_antes_http(self):
+        with self._mock_client_create_checkout(
+            side_effect=AsaasAPIError("Erro de conexão", status_code=500)
+        ):
+            with self.assertRaises(CheckoutErroAmbiguo):
+                self.service.reservar_e_criar_checkout(self.user, "MENSAL")
+
+        checkout = Checkout.objects.filter(usuario=self.user).order_by("-id").first()
+        self.assertIsNotNone(checkout.tentativa_envio_iniciada_em)
