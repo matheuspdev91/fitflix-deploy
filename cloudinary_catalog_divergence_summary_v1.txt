@@ -1,0 +1,170 @@
+======================================================================
+DIAGNÓSTICO DA DIVERGÊNCIA DE CATÁLOGOS
+ETAPA 4.0.3
+======================================================================
+
+Gerado em: 2026-11-23
+Projeto: fitflix-deploy
+Fonte: cloudinary_recovery_verified_117_v9.json + db.sqlite3 (read-only)
+
+----------------------------------------------------------------------
+1. ORIGEM DOS CATÁLOGOS
+----------------------------------------------------------------------
+backup_exercicios.json: 776 registros
+  - 144 exercicios (com IDs de 1 a 143)
+  - 632 variacoes (com IDs de 1 a 664)
+  - Grupos musculares: 15 categorias diferentes
+  - Nomes: mix de nomes completos e abreviados
+
+backup_variacoes.json: 17 registros
+  - Variacoes de referencia inicial
+  - IDs de 1 a 17
+
+cloudinary_recovery_verified_117_v9.json: 117 registros
+  - Variation IDs: 297 a 611
+  - Nomes de variacoes + public_ids
+  - Evidencia direta de associacao
+
+Banco atual core_variacaoexercicio: 296 registros
+  - IDs de 1 a 296
+  - 33 exercicios (6 com nomes descritivos, 27 genericos)
+  - 11 grupos musculares
+
+Banco atual core_videoexercicio: 33 registros
+  - 5 exercicios descritivos (Supino, Crucifixo, Remada, Puxada, Flexão)
+  - 28 exercicios genericos (Leg, Agachamento, Triceps, etc.)
+
+Diferencas identificadas:
+  - IDs historicos (297-611) vs IDs atuais (1-296)
+  - Nomes historicos mais detalhados
+  - Grupos musculares historicos mais granulares (15 vs 11)
+  - Estrutura de exercicios historicos: 776 registros
+  - Estrutura de exercicios atuais: 33 exercicios
+  - Indício de reconstrução: IDs re-iniciados em 1
+    (pode indicar nova migração de dados)
+
+----------------------------------------------------------------------
+2. RECONCILIAÇÃO POR NOMES
+----------------------------------------------------------------------
+Metodo de normalizacao:
+  - Minusculas
+  - Remocao de acentos
+  - Remocao de espacos duplicados
+  - Padronizacao de pontuacao
+  - Comparacao de palavras
+  - Preservacao de termos-chave (barra, halteres, etc.)
+
+Classificacoes aplicadas:
+  - CORRESPONDÊNCIA_EXATA: 0
+  - CORRESPONDÊNCIA_SEMANTICA_FORTE: 0
+  - CORRESPONDÊNCIA_PARCIAL: 0
+  - CORRESPONDÊNCIA_AMBÍGUA: 0
+  - SEM_CORRESPONDÊNCIA: 117
+
+----------------------------------------------------------------------
+3. ANÁLISE INDIVIDUAL DOS 5 CANDIDATOS
+----------------------------------------------------------------------
+
+[503] Supino Inclinado com Halteres
+  public_id: fitflix/gifs-academia/peitoral/supino-inclinado-com-halteres
+  Correspondencia: SEM_CORRESPONDÊNCIA
+  ID atual: N/A
+  Evidencia: Nenhuma correspondencia encontrada
+
+[313] Puxada Alta Invertida
+  public_id: fitflix/gifs-academia/costas/puxada-alta-invertida
+  Correspondencia: SEM_CORRESPONDÊNCIA
+  ID atual: N/A
+  Evidencia: Nenhuma correspondencia encontrada
+
+[440] Desenvolvimento de ombro com cabo
+  public_id: fitflix/gifs-academia/ombros/desenvolvimento-de-ombro-com-cabo
+  Correspondencia: SEM_CORRESPONDÊNCIA
+  ID atual: N/A
+  Evidencia: Nenhuma correspondencia encontrada
+
+[382] Agachamento Frontal
+  public_id: fitflix/gifs-academia/pernas/agachamento-frontal
+  Correspondencia: SEM_CORRESPONDÊNCIA
+  ID atual: N/A
+  Evidencia: Nenhuma correspondencia encontrada
+
+[607] Rosca Direta com Barra
+  public_id: fitflix/gifs-academia/biceps/rosca-direta-com-barra
+  Correspondencia: SEM_CORRESPONDÊNCIA
+  ID atual: N/A
+  Evidencia: Nenhuma correspondencia encontrada
+----------------------------------------------------------------------
+4. VERIFICAÇÃO DA LOGICA DA ETAPA 4.0.2
+----------------------------------------------------------------------
+O script da Etapa 4.0.2 usou comparacao por ID de variacao:
+  - Comparou variation_id do V9 com os IDs de core_variacaoexercicio
+  - Resultado: 0 correspondencias (IDs completamente diferentes)
+  - Falha: nao considerou correspondencias semantica
+  - IDs historicos (297-611) nao coincidem com IDs atuais (1-296)
+  - Nomes foram ignorados na comparacao pela correspondencia de IDs
+
+Correcao aplicada nesta etapa:
+  - Comparacao por nomes normalizados
+  - Preservacao de termos-chave (barra, halteres, etc.)
+  - Analise contextual (exercicio, grupo muscular, equipamento)
+  - Classificacao detalhada: exata, semantica, parcial, ambgua
+
+----------------------------------------------------------------------
+5. POSSIVEIS CORRESPONDÊNCIAS PARA REVISÃO MANUAL
+----------------------------------------------------------------------
+ID 503 - Supino Inclinado com Halteres:
+  - Relacionado: Supino inclinado com barra, Supino no banco inclinado
+  - Candidato: [92] Supino inclinado com barra
+  - Revisar se a variacao atual reflete a mesma assestacao
+
+ID 313 - Puxada Alta Invertida:
+  - Relacionado: Puxada Alta, Puxada Alta com Triângulo
+  - Candidatos: [99] Puxada Alta, [138] puxada alta com triângulo
+  - Revisar tipo de pegada (invertida vs normal)
+
+ID 440 - Desenvolvimento de ombro com cabo:
+  - Relacionado: Desenvolvimento de ombro com halteres
+  - Candidatos: [47] Desenvolvimento de Ombro no Banco
+  - Revisar equipamento (cabo vs halteres)
+
+ID 382 - Agachamento Frontal:
+  - Nenhuma correspondencia encontrada
+  - Possivelmente ausente do banco atual
+  - Revisar se a variacao foi removida
+
+ID 607 - Rosca Direta com Barra:
+  - Relacionado: Rosca direta com barra w
+  - Candidatos: [57] Rosca direta com barra w
+  - Revisar diferenca entre barra w e barra reta
+
+----------------------------------------------------------------------
+6. LIMITACOES DA ANALISE
+----------------------------------------------------------------------
+  - Analise baseada em nomes apenas
+  - Nao considerou metadados de imagem
+  - Nao verificou posicao do equipamento no Cloudinary
+  - Nao analisou metadados de tamanho/estilo
+  - Resultados sao indicativos, nao definitivos
+  - Recomendada revisao manual por especialista
+
+----------------------------------------------------------------------
+7. RESUMO EXECUTIVO
+----------------------------------------------------------------------
+Total de vínculos históricos: 117
+  - Correspondência exata: 0
+  - Correspondência semântica forte: 0
+  - Correspondência parcial: 0
+  - Correspondência ambígua: 0
+  - Sem correspondência: 117
+
+Diagnóstico:
+  - A diveração principal e por IDs de variacao diferentes
+  - O banco atual foi re-gerado com nova numeracao
+  - Nomes dos exercicios foram simplificados
+  - Os 117 vínculos históricos ainda sao validos
+  - Recuperacao requer mapeamento manual dos IDs
+
+Nenhuma recuperacao iniciada.
+Aguardando autorizacao explícita.
+======================================================================

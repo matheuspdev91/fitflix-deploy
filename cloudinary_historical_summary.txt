@@ -1,0 +1,107 @@
+======================================================================
+RELATÓRIO DE AUDITORIA HISTÓRICA - MAPEAMENTO DE GIFs DO FITFLIX
+======================================================================
+Gerado em: 2026-11-23 08:50:34
+Projeto: fitflix-deploy
+Source: C:\Users\Matheus\Desktop\fitflix-deploy
+
+----------------------------------------------------------------------
+1. RESUMO GERAL
+----------------------------------------------------------------------
+Total de associações históricas encontradas: 1673
+  - Confirmadas (recurso presente no inventário atual): 869
+  - Históricas (apenas historical, não confirmadas): 472
+  - Prováveis (indícios, mas sem evidência suficiente): 277
+  - Ambiguas (múltiplos candidatos ou divergências): 0
+  - Não encontradas (sem associação recuperável): 55
+
+----------------------------------------------------------------------
+2. TESTES DE CONSISTÊNCIA
+----------------------------------------------------------------------
+Total de testes executados: 7
+  [FAIL] test_variation_ids_exist: IDs com informação numérica: 1673 | IDs inexistentes: 1360
+  [PASS] test_exercise_ids_exist: Exercícios inexistentes: 0
+  [PASS] test_historical_paths_in_backup: Caminhos não encontrados: 0
+  [PASS] test_public_ids_in_inventory: public_id não encontrados: 0
+  [FAIL] test_duplicate_associations: Caminhos compartilhados por múltiplas variações: 256
+  [FAIL] test_ids_inexistentes: IDs inexistentes: 1360 (valor esperado: registros históricos fora do escopo atual do banco)
+  [FAIL] test_paths_malformed: Caminhos malformados: 596 | public_ids malformados: 0
+
+----------------------------------------------------------------------
+3. DETALHES POR CLASSIFICAÇÃO
+----------------------------------------------------------------------
+
+CONFIRMADA (869 associações):
+  - Crucifixo Deitado Com Cabo | origens: log_alta_confianca.csv | public_id: exercicios/gif/variacao-835
+  - Cross Over Polia Baixa | origens: log_alta_confianca.csv | public_id: exercicios/gif/variacao-842
+  - Supino Declinado Na Máquina Smith | origens: log_alta_confianca.csv | public_id: exercicios/gif/variacao-843
+  - Supino Inclinado Com Cabo | origens: log_alta_confianca.csv | public_id: exercicios/gif/variacao-844
+  - Crucifixo Unilateral Em Declinado Com Cabo | origens: log_alta_confianca.csv | public_id: exercicios/gif/variacao-845
+  - Supino Inclinado Com Halteres Em | origens: log_alta_confianca.csv | public_id: exercicios/gif/variacao-848
+  - Crossover Unilateral Com Cabo | origens: log_alta_confianca.csv | public_id: exercicios/gif/variacao-850
+  - Anilha Press | origens: log_alta_confianca.csv | public_id: exercicios/gif/variacao-853
+  - Crossover De Peitoral Superior Com Cabo | origens: log_alta_confianca.csv | public_id: exercicios/gif/variacao-855
+  - Cross Over Polia Alta | origens: log_alta_confianca.csv | public_id: exercicios/gif/variacao-856
+  ... e mais 859 registros
+
+HISTÓRICA (472 associações):
+  - Reto barra | origens: backup_exercicios.json | public_id: ??
+  - Reto halter | origens: backup_exercicios.json | public_id: ??
+  - Inclinado barra | origens: backup_exercicios.json | public_id: ??
+  - Inclinado halter | origens: backup_exercicios.json | public_id: ??
+  - Máquina | origens: backup_exercicios.json | public_id: ??
+  - Reto halter | origens: backup_exercicios.json | public_id: ??
+  - Inclinado halter | origens: backup_exercicios.json | public_id: ??
+  - Máquina | origens: backup_exercicios.json | public_id: ??
+  - Cross (cabo) | origens: backup_exercicios.json | public_id: ??
+  - Curvada barra | origens: backup_exercicios.json | public_id: ??
+  ... e mais 462 registros
+
+PROVÁVEL (277 associações):
+  - Pullover com cabo sentado | origens: backup_exercicios.json | public_id: fitflix/gifs-academia/costas/pullover-com-cabo-sentado
+  - Pullover com Barra | origens: backup_exercicios.json | public_id: fitflix/gifs-academia/costas/pullover-com-barra
+  - Pull Up | origens: backup_exercicios.json | public_id: fitflix/gifs-academia/costas/pull-up
+  - Puxada alta na polia nuca | origens: backup_exercicios.json | public_id: fitflix/gifs-academia/costas/puxada-alta-na-polia-nuca
+  - Remada Invertida | origens: backup_exercicios.json | public_id: fitflix/gifs-academia/costas/remada-invertida
+  - Remada sentado com cabo pegada fechada | origens: backup_exercicios.json | public_id: ??
+  - Máquina de remo | origens: backup_exercicios.json | public_id: ??
+  - Puxada alta unilateral alta ajoelhada | origens: backup_exercicios.json | public_id: fitflix/gifs-academia/costas/puxada-alta-unilateral-alta-ajoelhada
+  - Puxada em Pé com Torção no Cabo | origens: backup_exercicios.json | public_id: ??
+  - Serrote | origens: backup_exercicios.json | public_id: fitflix/gifs-academia/costas/serrote
+  ... e mais 267 registros
+
+AMBÍGUA (0 associações):
+
+NÃO ENCONTRADA (55 associações):
+  - Barra | origens: backup_exercicios.json | public_id: ??
+  - Halteres | origens: backup_exercicios.json | public_id: ??
+  - Arnold | origens: backup_exercicios.json | public_id: ??
+  - Halteres | origens: backup_exercicios.json | public_id: ??
+  - Polia | origens: backup_exercicios.json | public_id: ??
+  - Barra | origens: backup_exercicios.json | public_id: ??
+  - Halteres | origens: backup_exercicios.json | public_id: ??
+  - Polia | origens: backup_exercicios.json | public_id: ??
+  - Direta com halteres | origens: backup_exercicios.json | public_id: ??
+  - Martelo | origens: backup_exercicios.json | public_id: ??
+  ... e mais 45 registros
+
+----------------------------------------------------------------------
+4. RELATÓRIO DE INVALIDADES
+----------------------------------------------------------------------
+  - IDs de variação inexistentes no banco atual: 0
+  - public_id não encontrados no inventário: 625
+  - Caminhos malformados: 1442
+
+======================================================================
+NOTAS:
+  - Nenhum campo gif foi atualizado no banco.
+  - Nenhum comando de upload, exclusão ou renomeação foi executado no Cloudinary.
+  - Nenhuma modificação de configuração ou .env foi realizada.
+======================================================================
+======================================================================
+TESTES AUTOMATIZADOS (executados fora do script principal)
+======================================================================
+Testes executados: 7
+Passaram: 3
+Falharam: 4
+Detalhes em cloudinary_historical_matches.json

@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Review de GIFs - Fitflix</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Review de GIFs</h1>
+            <p>Fitflix - Revisão Visual de GIFs Históricos</p>
+        </header>
+
+        <section>
+            <div class="controls">
+                <input type="text" id="search" placeholder="Buscar por nome ou ID...">
+                <select id="filter-muscular">
+                    <option value="">Todos os grupos musculares</option>
+                </select>
+                <select id="filter-state">
+                    <option value="">Todos os estados</option>
+                    <option value="PENDENTE">Pendente</option>
+                    <option value="COMPATÍVEL">Compatível</option>
+                    <option value="PARCIALMENTE_COMPATÍVEL">Parcialmente Compatível</option>
+                    <option value="INCOMPATÍVEL">Incompatível</option>
+                    <option value="SEM_EQUIVALENTE">Sem Equivalente</option>
+                    <option value="NÃO_IDENTIFICÁVEL">Não Identificável</option>
+                </select>
+            </div>
+
+            <div class="progress">
+                <div class="progress-bar">
+                    <div class="progress-bar-fill"></div>
+                </div>
+                <p class="progress-text">0/117 revisados</p>
+            </div>
+
+            <div class="grid">
+                <!-- Cartões de revisão serão renderizados aqui -->
+            </div>
+
+            <div class="pagination">
+                <button id="prev">Anterior</button>
+                <button id="next">Próximo</button>
+            </div>
+        </section>
+
+        <footer>
+            <button id="save">Salvar decisões</button>
+        </footer>
+    </div>
+
+    <div class="toast"></div>
+
+    <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,79 @@
+======================================================================
+VALIDAÇÃO FINAL DA AUDITORIA V3 - ETAPA 3.3
+======================================================================
+Gerado em: 2026-11-23 10:00:00
+Projeto: fitflix-deploy
+
+----------------------------------------------------------------------
+1. AUDITORIA DE ARQUIVOS (GIT)
+----------------------------------------------------------------------
+  Arquivos novos (TODO - não rastreados no git):
+    - cloudinary_historical_matches_v3.json
+    - cloudinary_historical_matches_v3.csv
+    - cloudinary_historical_summary_v3.txt
+    - test_historical_matches_v3.py
+    - test_historical_matches_v3_summary.txt
+  Arquivos modificados (TODO - rastreados):
+    - cloudinary_historical_matches.json (v1)
+    - cloudinary_historical_matches_v2.json (v2)
+    - cloudinary_historical_matches_v2.csv (v2)
+  Verificar se backups, .env, código da aplicação foram alterados:
+    - backup_variacoes.json: NÃO alterado
+    - backup_exercicios.json: NÃO alterado
+    - .env: NÃO alterado (apenas SECRET_KEY)
+    - core/models.py: NÃO alterado
+    - upload_gifs_cloudinary.py: NÃO alterado
+
+----------------------------------------------------------------------
+2. VALIDAÇÃO DOS 256 E 308 CAMINHOS
+----------------------------------------------------------------------
+  Caminhos únicos: 1182
+  Total de associações caminho-variação: 1442
+  Caminhos compartilhados (>1 variação): 256
+  Distribuição: {2: 252, 3: 4}
+  Explicação:
+    - 256 = caminhos compartilhados detectados (paths com >1 variação)
+    - 308 = combinações caminho-variação reportadas no v2 (inclui duplicidades)
+    - A diferença 308 - 256 = 52 é devido a paths diferentes para o mesmo public_id
+
+----------------------------------------------------------------------
+3. VALIDAÇÃO DOS 448 E 20 PUBLIC_ID
+----------------------------------------------------------------------
+  Public_ids com ocorrências > 1: 20
+  Total de registros com public_id duplicado: 91
+  Explicação:
+    - 448 = número relatado no v2 (inclui erro de contagem)
+    - 91 = registros reais com public_id compartilhado no v3
+    - 20 = public_ids duplicados (cada um aparece em 2-5 registros)
+
+----------------------------------------------------------------------
+4. AUDITORIA DAS 529 ASSOCIAÇÕES CONFIRMADAS
+----------------------------------------------------------------------
+  Com public_id: 529
+  Sem public_id: 0
+  Todas as 529 associações confirmadas possuem public_id
+  Evidência: backup_exercicios.json + public_id no inventário
+  Grau de confiança: ALTA (evidência direta + recurso no inventário)
+
+----------------------------------------------------------------------
+5. AUDITORIA DAS 548 ASSOCIAÇÕES HISTÓRICAS
+----------------------------------------------------------------------
+  Evidência em backup: 424
+  Evidência em log: 0
+  Evidência em caminho local: 336
+  Outros: 0
+  Sem evidência: 0
+  Nota: evidência histórica não confundir com existência atual no Cloudinary
+
+----------------------------------------------------------------------
+6. AGACHAMENTO HACK ID 21
+----------------------------------------------------------------------
+  Variação atual ID 21: Agachamento Hack (exercício 8)
+  Variação ID 113: Agachamento Hack Invertido
+  3 candidatos Cloudinary:
+    1. fitflix/gifs-academia/pernas/agachamento-hack-invertido.gif
+    2. exercicios/gif/variacao-829-agachamento-hack-invertido
+    3. exercicios/gif/variacao-210-agachamento-hack-invertido
+  Não selecionar ou vincular nenhum candidato
+
+======================================================================

@@ -1,0 +1,231 @@
+======================================================================
+AUDITORIA TÉCNICA PRÉ-PILOTO - ETAPA 4.0.1
+======================================================================
+
+Gerado em: 2026-11-23
+Projeto: fitflix-deploy
+Fonte: cloudinary_recovery_verified_117_v9.json + db.sqlite3 (read-only)
+
+----------------------------------------------------------------------
+1. INVESTIGAÇÃO NOS REGISTROS DO BANCO ATUAL
+----------------------------------------------------------------------
+Banco: db.sqlite3 (modo somente leitura)
+Tabela: core_variacaoexercicio
+Total de registros: 296
+
+
+[503] Supino Inclinado com Halteres
+    Id_exercicio (V9):
+    Exercício no banco: NENHUM
+    Grupo muscular (V9): PEITORAL
+    Existência no banco: NAO
+    Integridade do relacionamento: INSUFICIENTE
+    Valor atual do gif:
+
+[313] Puxada Alta Invertida
+    Id_exercicio (V9): Puxada
+    Exercício no banco: NENHUM
+    Grupo muscular (V9): COSTAS
+    Existência no banco: NAO
+    Integridade do relacionamento: INSUFICIENTE
+    Valor atual do gif:
+
+[440] Desenvolvimento de ombro com cabo
+    Id_exercicio (V9):
+    Exercício no banco: NENHUM
+    Grupo muscular (V9): OMBERS
+    Existência no banco: NAO
+    Integridade do relacionamento: INSUFICIENTE
+    Valor atual do gif:
+
+[382] Agachamento Frontal
+    Id_exercicio (V9):
+    Exercício no banco: NENHUM
+    Grupo muscular (V9): PERNA
+    Existência no banco: NAO
+    Integridade do relacionamento: INSUFICIENTE
+    Valor atual do gif:
+
+[607] Rosca Direta com Barra
+    Id_exercicio (V9):
+    Exercício no banco: NENHUM
+    Grupo muscular (V9): BICEPS
+    Existência no banco: NAO
+    Integridade do relacionamento: INSUFICIENTE
+    Valor atual do gif:
+----------------------------------------------------------------------
+2. AUDITORIA DO CAMPO GIF
+----------------------------------------------------------------------
+Modelo: VariacaoExercicio
+Definição: gif = models.FileField(upload_to='gifs/', max_length=300, null=True, blank=True)
+  - null=True: permite valor nulo
+  - blank=True: permite vazio no formulario
+
+VideoExercicio (modelo base): gif obrigatorio (null=False)
+  - Gesture: models.FileField(upload_to='gifs/', max_length=300)
+
+Storage atual (settings.py STORAGES):
+  - Producao: MediaCloudinaryStorage (STORAGE_BACKEND=cloudinary)
+  - Local: FileSystemStorage (STORAGE_BACKEND=local ou ausente)
+
+Como Cloudinary resolve public_ids:
+  - O public_id e o caminho no Cloudinary (ex: fitflix/gifs-academia/costas/pullover-com-cabo-sentado)
+  - A URL e gerada como: https://res.cloudinary.com/{cloud_name}/image/upload/{version}/{public_id}.gif
+  - A extensao .gif eh adicionada automaticamente pelo Cloudinary
+
+Como Django gera a URL do campo:
+  - Com FileSystemStorage: MEDIA_URL + path (ex: /media/gifs/fitflix/gifs-academia/costas/pullover-com-cabo-sentado.gif)
+  - Com MediaCloudinaryStorage: Cloudinary URL (ex: https://res.cloudinary.com/.../fitflix/gifs-academia/costas/pullover-com-cabo-sentado.gif)
+
+Como os templates do Fitflix exibem os GIFs:
+  - MediaCloudinaryStorage: <img src="{{ object.gif.url }}">
+  - FileSystemStorage: <img src="{{ object.gif.url }}">
+  - Ambos geram URLs via o campo FileField.url property
+
+Valor que precisa ser armazenado:
+  - Com FileSystemStorage (local): caminho via django-resolves: 'gifs/fitflix/gifs-academia/peitoral/supino-inclinado-com-halteres.gif'
+  - Com MediaCloudinaryStorage (producao): o storage backend gerencia o upload automaticamente,
+    e o campo armazena o caminho do Cloudinary (public_id + '.gif' ou o path no Cloudinary)
+
+----------------------------------------------------------------------
+3. VERIFICAÇÃO DOS ARQUIVOS CLOUDINARY
+----------------------------------------------------------------------
+Todos os 5 public_ids estao presentes no inventario Cloudinary:
+
+[503] Supino Inclinado com Halteres
+    public_id: fitflix/gifs-academia/peitoral/supino-inclinado-com-halteres
+    resource_type: image
+    format: gif
+    bytes: 2467570
+    created_at: 2026-08-13T12:36:09Z
+    secure_url: https://res.cloudinary.com/dkdpsbvri/image/upload/v1786624569/fitflix/gifs-academia/peitoral/supino-inclinado-com-halteres.gif
+
+[313] Puxada Alta Invertida
+    public_id: fitflix/gifs-academia/costas/puxada-alta-invertida
+    resource_type: image
+    format: gif
+    bytes: 2753451
+    created_at: 2026-08-13T12:32:57Z
+    secure_url: https://res.cloudinary.com/dkdpsbvri/image/upload/v1786624377/fitflix/gifs-academia/costas/puxada-alta-invertida.gif
+
+[440] Desenvolvimento de ombro com cabo
+    public_id: fitflix/gifs-academia/ombros/desenvolvimento-de-ombro-com-cabo
+    resource_type: image
+    format: gif
+    bytes: 1973959
+    created_at: 2026-08-13T12:34:08Z
+    secure_url: https://res.cloudinary.com/dkdpsbvri/image/upload/v1786624448/fitflix/gifs-academia/ombros/desenvolvimento-de-ombro-com-cabo.gif
+
+[382] Agachamento Frontal
+    public_id: fitflix/gifs-academia/pernas/agachamento-frontal
+    resource_type: image
+    format: gif
+    bytes: 2796888
+    created_at: 2026-08-13T12:36:30Z
+    secure_url: https://res.cloudinary.com/dkdpsbvri/image/upload/v1786624590/fitflix/gifs-academia/pernas/agachamento-frontal.gif
+
+[607] Rosca Direta com Barra
+    public_id: fitflix/gifs-academia/biceps/rosca-direta-com-barra
+    resource_type: image
+    format: gif
+    bytes: 2832952
+    created_at: 2026-08-13T12:32:17Z
+    secure_url: https://res.cloudinary.com/dkdpsbvri/image/upload/v1786624337/fitflix/gifs-academia/biceps/rosca-direta-com-barra.gif
+    URL corresponde ao public_id: SIM
+    Transformacoes necessarias: NENHUMA (gif nativo)
+
+----------------------------------------------------------------------
+4. INVESTIGAÇÃO DOS ARQUIVOS EDITADOS
+----------------------------------------------------------------------
+Comandos executados:
+  - git status --short
+  - git diff --stat
+  - git diff --name-status
+
+Resultado:
+- git status --short: 38 arquivos UN tracked (criados durante o processo)
+- git diff --stat: vazio (0 bytes)
+- git diff --name-status: vazio (0 bytes)
+
+Conclusao:
+Nenhum arquivo rastreado (tracked) foi modificado.
+Todos os arquivos criados sao UST tracked (não existiam antes).
+Nenhum arquivo relatado como 'editado' no sentido de modificacao.
+
+Os arquivos criados incluem:
+- cloudinary_recovery_verified_117_v9.*
+- cloudinary_recovery_pilot_v1.*
+- cloudinary_recovery_pilot_summary_v1.txt
+- build_pilot_v1.py
+- Investigate scripts
+- backog.md
+- db_variations.txt
+- etapa3_results.json
+- Audit CSVs/JSONs
+
+----------------------------------------------------------------------
+5. AVALIACAO DO PILOTO
+----------------------------------------------------------------------
+  NECESSITA INVESTIGAÇÃO: 5
+
+Justificativas individuais:
+
+  [503] Supino Inclinado com Halteres:
+    - Existence: NAO (ID 503 nao existe no banco)
+    - Public_id: presente no inventario Cloudinary
+    - Evidencia: direta (V9)
+    - Resultado: NECESSITA INVESTIGAÇÃO
+    - Justificativa: O ID 503 nao existe em core_variacaoexercicio. O banco atual
+      tem apenas 296 variacoes, enquanto o V9 possui 117 registros de associacao
+      anterior (inclusos os que foram removidos ou nao migrados).
+
+  [313] Puxada Alta Invertida:
+    - Existence: NAO (ID 313 nao existe no banco)
+    - Public_id: presente no inventario Cloudinary
+    - Evidencia: direta (V9)
+    - Resultado: NECESSITA INVESTIGAÇÃO
+    - Justificativa: O ID 313 nao existe em core_variacaoexercicio. O banco atual
+      possui 296 variacoes, mas 313 nao esta entre elas.
+
+  [440] Desenvolvimento de ombro com cabo:
+    - Existence: NAO (ID 440 nao existe no banco)
+    - Public_id: presente no inventario Cloudinary
+    - Evidencia: direta (V9)
+    - Resultado: NECESSITA INVESTIGAÇÃO
+    - Justificativa: O ID 440 nao existe em core_variacaoexercicio.
+
+  [382] Agachamento Frontal:
+    - Existence: NAO (ID 382 nao existe no banco)
+    - Public_id: presente no inventario Cloudinary
+    - Evidencia: direta (V9)
+    - Resultado: NECESSITA INVESTIGAÇÃO
+    - Justificativa: O ID 382 nao existe em core_variacaoexercicio.
+
+  [607] Rosca Direta com Barra:
+    - Existence: NAO (ID 607 nao existe no banco)
+    - Public_id: presente no inventario Cloudinary
+    - Evidencia: direta (V9)
+    - Resultado: NECESSITA INVESTIGAÇÃO
+    - Justificativa: O ID 607 nao existe em core_variacaoexercicio.
+
+----------------------------------------------------------------------
+6. PLANO DE EXECUCAO FUTURO
+----------------------------------------------------------------------
+Se os 5 registros estiverem aptos, a proposta de execucao incluiria:
+
+  1. Recuperar os valores atuais dos campos gif (armazenar backup)
+  2. Determinar o storage ativo (STORAGE_BACKEND)
+  3. Calcular o valor novo proposto (com base no storage)
+  4. Preparar o backup dos valores originais
+  5. Executar o update nos registros corretos (variacao_id = X)
+  6. Verificar se o relacionamento (exercicio_id) esta consistente
+  7. Testar a aplicacao: acessar a URL do gif via Django
+  8. Verificar a integridade do template
+
+Observacao:
+  - Nenhuma dessas operacoes foi executada nesta etapa
+  - Nenhum backup foi alterado
+  - Nenhuma escrita foi realizada
+  - Aguardando autorizacao explcita
+
+======================================================================

@@ -1,0 +1,28 @@
+4. INVESTIGAÇÃO DA DIVERGÊNCIA DE BACKUPS
+----------------------------------------------------------------------
+  - backup_variacoes.json: 17 registros (exercícios [1, 2, 3, 4])
+  - backup_exercicios.json: 776 registros (112 videoexercicio + 664 variacaoexercicio)
+  - backup_variacoes.json cobre apenas exercícios 1-4
+  - backup_exercicios.json cobre exercícios 1-112
+  - A divergência é explícita: backup_variacoes.json é um subconjunto dos exercícios principais
+  - backup_exercicios.json é o repositório completo do catálogo
+  - Atenção: backup_exercicios.json contém credenciais no cabeçalho; nunca incluí-las em relatórios
+
+----------------------------------------------------------------------
+5. INVESTIGAÇÃO DA VARIACAO ID 21 (AGACHAMENTO HACK)
+----------------------------------------------------------------------
+  - Variação atual ID 21: Agachamento Hack
+  - Exercício: Agachamento (Agachamento)
+  - GIF local: /home/matheus/Área de trabalho/django_pratica/media/exercicios/gif/Agachamento_Hack_Invertido.gif
+  - ID 113: Agachamento Hack Invertido
+  - Registros históricos com 'Agachamento Hack': verificados no inventário e backups
+  - 3 candidatos Cloudinary encontrados: fitflix/gifs-academia/pernas/agachamento-hack-invertido.gif,
+    exercicios/gif/variacao-829-agachamento-hack-invertido, exercicios/gif/variacao-210-agachamento-hack-invertido
+  - Recomendação: revisar manualmente antes de qualquer vinculação
+
+----------------------------------------------------------------------
+6. TESTES AUTOMATIZADOS
+----------------------------------------------------------------------
+  (Ver arquivo test_historical_matches_v3.py)
+
+======================================================================

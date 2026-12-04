@@ -1,0 +1,18 @@
+CLOUDINARY INVENTORY AUDIT SUMMARY
+===================================
+Total resources found: 2993
+Paginacao: CONCLUIDA (todos os pages consultados).
+
+Quantidade por formato:
+  avif: 2
+  gif: 2934
+  jpg: 48
+  png: 8
+  svg: 1
+
+Quantidade por pasta:
+  (none): 2993
+
+Campos disponiveis: public_id, resource_type, type, format, bytes, created_at, secure_url, folder
+Nota: folder retorna vazio para todos os recursos; a estrutura de pasta fica contida no campo public_id.
+Conclusao: OK - inventario completo consultado.

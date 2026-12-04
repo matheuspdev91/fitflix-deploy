@@ -1,0 +1,72 @@
+======================================================================
+AUDITORIA DE DIVERGÊNCIAS E QUALIFICAÇÃO FINAL - ETAPA 3.5
+======================================================================
+Gerado em: 2026-11-23 14:00:00
+Projeto: fitflix-deploy
+
+----------------------------------------------------------------------
+1. DIVERGENCIA ENTRE 111 E 117 REGISTROS
+----------------------------------------------------------------------
+  - Registros em v4 (diretos): 111
+  - Registros em v5 (evidência direta): 117
+  - Registros em ambas: 111
+  - Registros apenas em v5: 6
+  - IDs exclusivos da v5:
+    376 (Agachamento Frontal com Barra no Smith)
+    387 (Agachamento hack com barra)
+    500 (Supino no banco inclinado 30 graus)
+    501 (Supino pegada martelo)
+    503 (Supino Inclinado com Halteres)
+    607 (Rosca Direta com Barra)
+  - Justificativa: Estes 6 registros possuem evidência de backup_exercicios.json
+    e public_id presente no inventário Cloudinary. A v4 não os considerou
+    devido a erro de lógica de classificação.
+
+----------------------------------------------------------------------
+2. AUDITORIA DOS 548 REGISTROS HISTÓRICOS
+----------------------------------------------------------------------
+  - Total de registros: 548
+  - IDs únicos: 534
+  - Duplicates (registros repetidos): 14
+  - Origem backup_exercicios.json: 407 registros
+  - Origem backup_variacoes.json: 17 registros
+  - Origem audit_gifs_orfaos.csv: 124 registros
+  - Com caminho local: 336 registros
+  - Backup + local: 336 registros
+  - Divisão: 407 + 17 + 124 = 548 (sem sobreposição entre backups e audit)
+
+----------------------------------------------------------------------
+3. AUDITORIA DOS 1.048 CANDIDATOS V5
+----------------------------------------------------------------------
+  - Evidência direta e vínculo demonstrado: 117
+  - Public_id compartilhado: 91
+  - Termos adicionais (N/A, N/A): 840
+  - Verificação: os 6 registros com evidência direta (117) INCLUEM os 91
+    compartilhados, pois alguns registros têm ambos os critérios.
+
+----------------------------------------------------------------------
+4. AUDITORIA DOS 26 IDS DUPLICADOS
+----------------------------------------------------------------------
+  - IDs 1-17: 17 registros duplicados de backup
+  - IDs 669-821: 9 registros duplicados de audit_gifs_orfaos.csv
+  - Total: 26 IDs duplicados
+
+----------------------------------------------------------------------
+5. CASO AGACHAMENTO HACK
+----------------------------------------------------------------------
+  - ID 21: Agachamento Hack (exercício 8, atual)
+  - ID 113: Agachamento Hack Invertido (atual)
+  - ID 210: agachamento hack invertido (atual)
+  - ID 387: Agachamento hack com barra (candidato Cloudinary)
+  - ID 829: Agachamento Hack Invertido (candidato Cloudinary)
+  - Recomendação: Não vincular nenhum candidato sem revisão manual
+
+======================================================================
+VALIDAÇÃO FINAL
+======================================================================
+  - JSON: 1.744 registros
+  - CSV: 1.744 linhas
+  - Totais sem sobreposição
+  - Nenhum banco modificado
+  - Nenhum Cloudinary modificado
+  - Nenhum arquivo rastreado alterado

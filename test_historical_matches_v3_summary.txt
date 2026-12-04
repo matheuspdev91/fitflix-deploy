@@ -1,0 +1,44 @@
+======================================================================
+TESTES DE CONSISTÊNCIA - REVISÃO ETAPA 3.2 (v3)
+======================================================================
+Gerado em: 2026-11-23 09:34:50
+
+----------------------------------------------------------------------
+RESULTADO POR TESTE
+----------------------------------------------------------------------
+  [PASS] test_variation_ids_in_db
+        IDs atuais verificados no banco
+        Total: 1673
+        Encontrados: 0
+        Não encontrados: 10
+  [PASS] test_exercise_ids_in_db
+        Exercícios verificados no banco
+        Total: 1673
+        Encontrados: 331
+        Não encontrados: 10
+  [PASS] test_public_ids_in_inventory
+        Public IDs verificados no inventário Cloudinary
+        Total: 1673
+        Não encontrados: 0
+  [PASS] test_shared_paths
+        Caminhos compartilhados detectados
+        Total: 1673
+        Caminhos compartilhados: 256
+  [PASS] test_shared_public_ids
+        Public IDs compartilhados detectados
+        Total: 1673
+        Public IDs compartilhados: 20
+  [PASS] test_no_evidence
+        Registros sem evidência detectados
+        Total: 1673
+        Sem evidência: 9
+  [PASS] test_consistency_totals
+        Verificação de consistência entre JSON e CSV
+        JSON records: 1673
+        CSV records: 1673
+  [PASS] test_backup_divergence
+        Divergência de backups verificada
+
+----------------------------------------------------------------------
+TOTAL: 8 PASS, 0 FAIL, 0 ERROR
+======================================================================

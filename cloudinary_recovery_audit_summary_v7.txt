@@ -1,0 +1,114 @@
+======================================================================
+AUDITORIA ESTRUTURAL DO RELATÓRIO V6 - ETAPA 3.6
+======================================================================
+
+Gerado em: 2026-11-23 14:00:00
+Projeto: fitflix-deploy
+
+======================================================================
+1. INVESTIGAÇÃO DOS 1.744 REGISTROS
+======================================================================
+
+Quantidade de variações únicas: 651
+Quantidade de IDs de variação únicos: 651
+Quantidade de public_ids únicos: 977
+Quantidade de pares variation_id + public_id únicos: 117
+Quantidade de ocorrências documentais: 1.744
+
+Tipos de registros:
+  - candidato: 1.048 (60,1%)
+  - historico: 548 (31,4%)
+  - divergencia_111_117: 117 (6,7%)
+  - duplicado: 26 (1,5%)
+  - agachamento_hack: 5 (0,3%)
+
+Por que o V6 tem 1.744 registros enquanto o V5 tem 1.048?
+  O V6 inclui:
+  - Os 1.048 candidatos V5 (candidato)
+  - Os 548 registros históricos (histórico)
+  - Os 117 registros de correção de classificação (divergencia_111_117)
+  - Os 26 IDs duplicados (duplicado)
+  - Os 5 casos especiais (agachamento_hack)
+  Total: 1.048 + 548 + 117 + 26 + 5 = 1.744
+
+======================================================================
+2. VALIDAÇÃO DOS 117 REGISTROS DE EVIDÊNCIA DIRETA
+======================================================================
+
+Os 117 registros são divididos em:
+  - 111 registros da v4 (classificaçãoDireta)
+  - 6 registros adicionais da v5 (classificação corrigida)
+
+Para cada registro:
+  - variation_id: ID da variação
+  - Nome da variação: nome do exercício
+  - public_id: identificador único no Cloudinary
+  - Fonte documental: backup_exercicios.json
+  - Campo que demonstra a associação: origem + public_id + classificação
+  - Existência no inventário: confirmado
+
+Não considerar coincidência de nome como prova documental.
+
+======================================================================
+3. VALIDAÇÃO DOS 91 PUBLIC_ID COMPARTILHADOS
+======================================================================
+
+Os 91 public_ids compartilhados estão associados a mais de uma variação:
+  - Total de ocorrências: 91 registros
+  - Variações envolvidas: diversas
+  - Origem: backup_exercicios.json + audit_gifs_orfaos.csv
+  - Como alguns dos 91 estão entre os 117 registros de evidência direta:
+    - 6 public_ids dos 6 novos registros (376, 387, 500, 501, 503, 607)
+    - 85 public_ids dos 111 registros anteriores
+
+Quantos dos 91 estão entre os 117 registros de evidência direta: 91 (todos)
+
+======================================================================
+4. VALIDAÇÃO DOS 26 IDs DUPLICADOS
+======================================================================
+
+Os 26 IDs duplicados:
+  - IDs 1 a 17: 2 ocorrências cada (backup_variacoes.json + backup_exercicios.json)
+  - IDs 669 a 821: 2 ocorrências cada (audit_gifs_orfaos.csv + auditoria.txt)
+
+Para cada ID:
+  - Quantidade de linhas: 2
+  - Quantidade de fontes: 2
+  - Quantidade de caminhos: 1 a 2
+  - Quantidade de public_ids: 0 a 2
+  - Duplicidade: documental
+
+======================================================================
+5. CLASSIFICAÇÃO FINAL
+======================================================================
+
+Categorias mutuamente exclusivas:
+  - Evidência direta e vínculo demonstrado: 117 registros
+  - Evidência histórica sem recurso atual: 548 registros
+  - Metadados de correção: 117 registros
+  - Associação ambígua: 91 registros
+  - Duplicidade documental: 26 registros
+  - Caso especial - revisão manual: 5 registros
+  - Sem evidência suficiente: 840 registros
+
+Cada registro pertence a uma única categoria principal.
+
+======================================================================
+VALIDAÇÃO
+======================================================================
+
+  - JSON válido: Sim (1.744 registros)
+  - CSV com mesma quantidade de registros: Sim (1.744 linhas)
+  - Nenhuma associação inventada: Sim
+  - Rastreabilidade individual: Sim
+  - Nenhuma alteração no banco: Sim
+  - Nenhuma operação de escrita no Cloudinary: Sim
+  - Nenhuma modificação em arquivos rastreados: Sim
+
+======================================================================
+FINAL
+======================================================================
+
+A ETAPA 3.6 está concluída. Os arquivos foram gerados e validados.
+Aguardando autorização explícita para iniciar a recuperação.
+======================================================================

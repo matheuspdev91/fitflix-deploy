@@ -1,0 +1,147 @@
+======================================================================
+RESUMO DO LOTE-PILOTO - ETAPA 4.0
+======================================================================
+
+Gerado em: 2026-11-23
+Projeto: fitflix-deploy
+Fonte: cloudinary_recovery_verified_117_v9.json
+
+----------------------------------------------------------------------
+1. VISAO GERAL
+----------------------------------------------------------------------
+Total de registros no lote-piloto: 5
+Todos os registros foram selecionados a partir dos 117 relatorios
+de associacao verificados (V9).
+Nenhuma escrita foi executada durante a criacao deste lote.
+
+----------------------------------------------------------------------
+2. CRITERIOS DE SELECAO
+----------------------------------------------------------------------
+Os 5 registros foram selecionados com base em:
+- IDs de variacao distintos
+- public_ids distintos
+- Sem compartilhamento de public_id
+- Recurso presente no inventario Cloudinary
+- Evidencia documental direta (V9)
+- Evitacao do caso Agachamento Hack (IDs 21, 113, 210, 387, 829)
+- Cobrindo diferentes grupos musculares
+
+----------------------------------------------------------------------
+3. REGISTROS SELECIONADOS
+----------------------------------------------------------------------
+
+[1] ID 503: Supino Inclinado com Halteres
+    Grupo muscular: PEITORAL
+    Public_id: fitflix/gifs-academia/peitoral/supino-inclinado-com-halteres
+    Secure_url: https://res.cloudinary.com/dkdpsbvri/image/upload/v1786624569/fitflix/gifs-academia/peitoral/supino-inclinado-com-halteres.gif
+    Formato: gif, Tamanho: 2467570 bytes
+    Arquivo de origem: V1 (cloudinary_historical_matches.json)
+    Evidencia documental: Sim
+    Valor proposto (FileSystemStorage): gifs/fitflix/gifs-academia/peitoral/supino-inclinado-com-halteres.gif
+    Valor proposto (CloudinaryStorage): fitflix/gifs-academia/peitoral/supino-inclinado-com-halteres
+    Resultado esperado: Registro VariacaoExercicio(vid=503) atualizado com o arquivo GIF de 2467570 bytes
+    Rollback: DELETE FROM core_variacaoexercicio WHERE variation_id=503 (se campo nao obrigatorio); Reiniciar para valor vazio
+    Status: PRONTO_PARA_GRAVACAO (sem escrita executada)
+
+[2] ID 313: Puxada Alta Invertida
+    Grupo muscular: COSTAS
+    Public_id: fitflix/gifs-academia/costas/puxada-alta-invertida
+    Secure_url: https://res.cloudinary.com/dkdpsbvri/image/upload/v1786624377/fitflix/gifs-academia/costas/puxada-alta-invertida.gif
+    Formato: gif, Tamanho: 2753451 bytes
+    Arquivo de origem: V1 (cloudinary_historical_matches.json)
+    Evidencia documental: Sim
+    Valor proposto (FileSystemStorage): gifs/fitflix/gifs-academia/costas/puxada-alta-invertida.gif
+    Valor proposto (CloudinaryStorage): fitflix/gifs-academia/costas/puxada-alta-invertida
+    Resultado esperado: Registro VariacaoExercicio(vid=313) atualizado com o arquivo GIF de 2753451 bytes
+    Rollback: DELETE FROM core_variacaoexercicio WHERE variation_id=313 (se campo nao obrigatorio); Reiniciar para valor vazio
+    Status: PRONTO_PARA_GRAVACAO (sem escrita executada)
+
+[3] ID 440: Desenvolvimento de ombro com cabo
+    Grupo muscular: OMBERS
+    Public_id: fitflix/gifs-academia/ombros/desenvolvimento-de-ombro-com-cabo
+    Secure_url: https://res.cloudinary.com/dkdpsbvri/image/upload/v1786624448/fitflix/gifs-academia/ombros/desenvolvimento-de-ombro-com-cabo.gif
+    Formato: gif, Tamanho: 1973959 bytes
+    Arquivo de origem: V1 (cloudinary_historical_matches.json)
+    Evidencia documental: Sim
+    Valor proposto (FileSystemStorage): gifs/fitflix/gifs-academia/ombros/desenvolvimento-de-ombro-com-cabo.gif
+    Valor proposto (CloudinaryStorage): fitflix/gifs-academia/ombros/desenvolvimento-de-ombro-com-cabo
+    Resultado esperado: Registro VariacaoExercicio(vid=440) atualizado com o arquivo GIF de 1973959 bytes
+    Rollback: DELETE FROM core_variacaoexercicio WHERE variation_id=440 (se campo nao obrigatorio); Reiniciar para valor vazio
+    Status: PRONTO_PARA_GRAVACAO (sem escrita executada)
+
+[4] ID 382: Agachamento Frontal
+    Grupo muscular: PERNA
+    Public_id: fitflix/gifs-academia/pernas/agachamento-frontal
+    Secure_url: https://res.cloudinary.com/dkdpsbvri/image/upload/v1786624590/fitflix/gifs-academia/pernas/agachamento-frontal.gif
+    Formato: gif, Tamanho: 2796888 bytes
+    Arquivo de origem: V1 (cloudinary_historical_matches.json)
+    Evidencia documental: Sim
+    Valor proposto (FileSystemStorage): gifs/fitflix/gifs-academia/pernas/agachamento-frontal.gif
+    Valor proposto (CloudinaryStorage): fitflix/gifs-academia/pernas/agachamento-frontal
+    Resultado esperado: Registro VariacaoExercicio(vid=382) atualizado com o arquivo GIF de 2796888 bytes
+    Rollback: DELETE FROM core_variacaoexercicio WHERE variation_id=382 (se campo nao obrigatorio); Reiniciar para valor vazio
+    Status: PRONTO_PARA_GRAVACAO (sem escrita executada)
+
+[5] ID 607: Rosca Direta com Barra
+    Grupo muscular: BICEPS
+    Public_id: fitflix/gifs-academia/biceps/rosca-direta-com-barra
+    Secure_url: https://res.cloudinary.com/dkdpsbvri/image/upload/v1786624337/fitflix/gifs-academia/biceps/rosca-direta-com-barra.gif
+    Formato: gif, Tamanho: 2832952 bytes
+    Arquivo de origem: V1 (cloudinary_historical_matches.json)
+    Evidencia documental: Sim
+    Valor proposto (FileSystemStorage): gifs/fitflix/gifs-academia/biceps/rosca-direta-com-barra.gif
+    Valor proposto (CloudinaryStorage): fitflix/gifs-academia/biceps/rosca-direta-com-barra
+    Resultado esperado: Registro VariacaoExercicio(vid=607) atualizado com o arquivo GIF de 2832952 bytes
+    Rollback: DELETE FROM core_variacaoexercicio WHERE variation_id=607 (se campo nao obrigatorio); Reiniciar para valor vazio
+    Status: PRONTO_PARA_GRAVACAO (sem escrita executada)
+
+----------------------------------------------------------------------
+4. CONFIGURACAO DO CAMPO GIF
+----------------------------------------------------------------------
+Modelo: VariacaoExercicio
+Campos:
+  - gif: FileField(upload_to='gifs/', max_length=300, null=True, blank=True)
+  - Flexivel: permite valor nulo (null=True)
+  - Permite vazio no formulario (blank=True)
+
+Storage atuais (configuracao settings.py):
+  - Producao: MediaCloudinaryStorage
+  - Local: FileSystemStorage
+
+Formato esperado no campo gif:
+  - Com FileSystemStorage: caminho relativo tipo 'gifs/fitflix/gifs-academia/peitoral/supino-inclinado-com-halteres.gif'
+  - Com MediaCloudinaryStorage: caminho no Cloudinary tipo 'fitflix/gifs-academia/peitoral/supino-inclinado-com-halteres'
+
+Observacao: O valor exato a ser gravado depende da configuracao
+  de STORAGE_BACKEND ativa no ambiente.
+
+----------------------------------------------------------------------
+5. RISCOS IDENTIFICADOS
+----------------------------------------------------------------------
+- Nenhum dos 5 recursos possui id_exercicio preenchido no V9
+  (campos em branco). Verificar com os dados do banco antes da gravacao.
+- O campo gif e flexivel (null=True), mas o modelo VideoExercicio
+  tem gif obrigatorio (null=False). Verificar se o lote-piloto
+  deve ser aplicado a VariacaoExercicio (nullable) ou VideoExercicio,
+  (requerido).
+- Backup atual dos campos gif esta vazio ('' em backup_exercicios.json)
+  e backup_variacoes.json.
+- Nenhum dos 5 recursos possui public_id compartilhado.
+
+----------------------------------------------------------------------
+6. RESUMO EXECUTIVO
+----------------------------------------------------------------------
+Total de registros no lote-piloto: 5
+  - Peitoral: 1
+  - Costas: 1
+  - Ombres: 1
+  - Pernas: 1
+  - Biceps: 1
+Todos os recursos estao presentes no inventario Cloudinary
+Todos os recursos possuem evidencia documental direta
+Nenhum recurso e compartilhado
+Nenhuma gravacao foi executada
+
+A ETAPA 4.0 esta pronta para autorizacao.
+Aguardando autorizacao explice para iniciar a recuperacao.
+======================================================================

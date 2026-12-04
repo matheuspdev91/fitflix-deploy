@@ -1,0 +1,39 @@
+CLOUDINARY MATCHES SUMMARY
+============================
+Total de recursos avaliados: 2993
+Recursos correspondidos: 1130
+  - Exata: 48
+  - Provável: 11
+  - Ambígua: 1071
+  - Sem correspondência: 1863
+
+EXEMPLOS POR CLASSIFICAÇÃO
+---------------------------
+
+[EXATA] (48 ocorrências)
+  public_id=fitflix/gifs-calistenia/agachamento | class=exata | matched=[{'type': 'ex', 'id': 8, 'name': 'Agachamento', 'group_muscular_id': 11}, {'type': 'ex', 'id': 18, 'name': 'agachamento', 'group_muscular_id': 11}, {'type': 'var', 'id': 43, 'name': 'Agachamento', 'group_muscular_id': None}, {'type': 'var', 'id': 142, 'name': 'agachamento', 'group_muscular_id': None}]
+  public_id=fitflix/gifs-calistenia/agachamento.gif | class=exata | matched=[{'type': 'ex', 'id': 8, 'name': 'Agachamento', 'group_muscular_id': 11}, {'type': 'ex', 'id': 18, 'name': 'agachamento', 'group_muscular_id': 11}, {'type': 'var', 'id': 43, 'name': 'Agachamento', 'group_muscular_id': None}, {'type': 'var', 'id': 142, 'name': 'agachamento', 'group_muscular_id': None}]
+  public_id=fitflix/gifs-academia/triceps/triceps-testa-pegada-neutra-com-halteres | class=exata | matched=[{'type': 'var', 'id': 102, 'name': 'Tríceps testa pegada neutra com halteres', 'group_muscular_id': None}, {'type': 'var', 'id': 199, 'name': 'tríceps testa pegada neutra com halteres', 'group_muscular_id': None}, {'type': 'var', 'id': 284, 'name': 'Tríceps Testa Pegada Neutra Com Halteres', 'group_muscular_id': None}]
+  public_id=fitflix/gifs-academia/triceps/triceps-pulley-corda | class=exata | matched=[{'type': 'var', 'id': 30, 'name': 'Tríceps pulley corda', 'group_muscular_id': None}, {'type': 'var', 'id': 129, 'name': 'tríceps pulley corda', 'group_muscular_id': None}, {'type': 'var', 'id': 224, 'name': 'Tríceps Pulley Corda', 'group_muscular_id': None}]
+  public_id=fitflix/gifs-academia/triceps/triceps-pulley-barra | class=exata | matched=[{'type': 'var', 'id': 74, 'name': 'Tríceps pulley barra', 'group_muscular_id': None}, {'type': 'var', 'id': 172, 'name': 'tríceps pulley barra', 'group_muscular_id': None}, {'type': 'var', 'id': 259, 'name': 'Tríceps Pulley Barra', 'group_muscular_id': None}]
+
+[PROVÁVEL] (11 ocorrências)
+  public_id=fitflix/gifs-academia/antebraco/flexao-de-pulso-neutra-sentado-com-halteres.gif | class=provável | matched=[{'type': 'var', 'id': 16, 'name': 'Neutra', 'group_muscular_id': 2}]
+  public_id=exercicios/gif/variacao-674-curvada-barra | class=provável | matched=[{'type': 'var', 'id': 10, 'name': 'Curvada barra', 'group_muscular_id': 2}]
+  public_id=exercicios/gif/variacao-667-inclinado-barra | class=provável | matched=[{'type': 'var', 'id': 3, 'name': 'Inclinado barra', 'group_muscular_id': 1}]
+  public_id=exercicios/gif/variacao-665-reto-barra | class=provável | matched=[{'type': 'var', 'id': 1, 'name': 'Reto barra', 'group_muscular_id': 1}]
+  public_id=media/gifs/Flexão_de_Pulso_Neutra_Sentado_com_Halteres_mhntbz | class=provável | matched=[{'type': 'var', 'id': 16, 'name': 'Neutra', 'group_muscular_id': 2}]
+
+[AMBÍGUA] (1071 ocorrências)
+  public_id=fitflix/gifs-treinamento-funcional/triceps-frances-em-pe-com-gymstick | class=ambígua | matched=[{'type': 'ex', 'id': 9, 'name': 'Triceps', 'group_muscular_id': 11}, {'type': 'ex', 'id': 19, 'name': 'triceps', 'group_muscular_id': 11}, {'type': 'ex', 'id': 31, 'name': 'Tríceps', 'group_muscular_id': 11}]
+  public_id=fitflix/gifs-treinamento-funcional/triceps-frances-com-faixa-elastica-acima-da-cabeca | class=ambígua | matched=[{'type': 'ex', 'id': 9, 'name': 'Triceps', 'group_muscular_id': 11}, {'type': 'ex', 'id': 19, 'name': 'triceps', 'group_muscular_id': 11}, {'type': 'ex', 'id': 31, 'name': 'Tríceps', 'group_muscular_id': 11}]
+  public_id=fitflix/gifs-treinamento-funcional/supino-em-pe-com-faixa-elastica | class=ambígua | matched=[{'type': 'ex', 'id': 1, 'name': 'Supino', 'group_muscular_id': 1}, {'type': 'ex', 'id': 29, 'name': 'supino', 'group_muscular_id': 11}]
+  public_id=fitflix/gifs-treinamento-funcional/stiff-com-elastico-de-resistencia | class=ambígua | matched=[{'type': 'var', 'id': 105, 'name': 'Stiff com', 'group_muscular_id': None}, {'type': 'var', 'id': 202, 'name': 'stiff ', 'group_muscular_id': None}, {'type': 'var', 'id': 286, 'name': 'Stiff', 'group_muscular_id': None}]
+  public_id=fitflix/gifs-treinamento-funcional/salto-em-agachamento-com-joelhos-flexionados | class=ambígua | matched=[{'type': 'ex', 'id': 8, 'name': 'Agachamento', 'group_muscular_id': 11}, {'type': 'ex', 'id': 18, 'name': 'agachamento', 'group_muscular_id': 11}, {'type': 'var', 'id': 43, 'name': 'Agachamento', 'group_muscular_id': None}, {'type': 'var', 'id': 142, 'name': 'agachamento', 'group_muscular_id': None}]
+
+[SEM_CORRESPONDENCIA] (1863 ocorrências)
+  public_id=fitflix/test/antebraco | class=sem_correspondencia | matched=[]
+  public_id=fitflix/gifs-treinamento-funcional/wall-sit-com-inclinacao-de-tronco | class=sem_correspondencia | matched=[]
+  public_id=fitflix/gifs-treinamento-funcional/tracao-lateral-com-elastico | class=sem_correspondencia | matched=[]
+  public_id=fitflix/gifs-treinamento-funcional/tesoura-de-bracos | class=sem_correspondencia | matched=[]
+  public_id=fitflix/gifs-treinamento-funcional/swimming | class=sem_correspondencia | matched=[]

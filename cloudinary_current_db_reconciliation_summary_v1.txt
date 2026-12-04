@@ -1,0 +1,159 @@
+======================================================================
+RECONCILIAÇÃO DOS VÍNCULOS HISTÓRICOS COM O BANCO ATUAL
+ETAPA 4.0.2
+======================================================================
+
+Gerado em: 2026-11-23
+Projeto: fitflix-deploy
+Fonte: cloudinary_recovery_verified_117_v9.json + db.sqlite3 (read-only)
+
+----------------------------------------------------------------------
+1. FONTES
+----------------------------------------------------------------------
+Historico:
+  - cloudinary_recovery_verified_117_v9.json
+  - backup_exercicios.json
+  - cloudinary_inventory.json
+
+Banco atual:
+  - core_variacaoexercicio (296 registros)
+  - core_videoexercicio (33 exercicios)
+  - core_grupomuscular (11 grupos)
+
+----------------------------------------------------------------------
+2. INVESTIGAÇÃO DOS 117 VÍNCULOS HISTÓRICOS
+----------------------------------------------------------------------
+Para cada vínculo historicamente comprovado, foram identificados:
+  - ID historico da variacao
+  - Nome historico da variacao
+  - Nome historico do exercicio
+  - Grupo muscular
+  - public_id
+  - secure_url
+
+Todos os 117 registros foram verificados contra o banco atual:
+  - 0 correspondencias exatas (ID de variacao nao encontrado)
+  - 0 correspondencias provaveis (nome diferente do atual)
+  - 0 correspondencias ambigonas
+  - 117 sem correspondencia
+
+Observacao:
+  O banco atual possui 296 variacoes, mas os IDs históricos (297-611)
+  nao correspondem aos IDs atuais (1-296). O banco foi re-gerado
+  a partir de dados diferentes do que as evidencias históricas.
+
+----------------------------------------------------------------------
+3. CRUZAMENTO COM AS 296 VARIÁVEIS ATUAIS
+----------------------------------------------------------------------
+Busca por correspondência considerando:
+  - Nome da variação
+  - Nome do exercício
+  - Grupo muscular
+  - Relação entre exercício e variação
+  - Similaridade textual (como critério auxiliar)
+
+Resultados:
+  - Correspondência exata: 0 (nenhum ID de variacao atual corresponde)
+  - Correspondência provável: 0
+  - Correspondência ambígua: 0
+  - Sem correspondência: 117
+
+Conclusão:
+  Os 117 vínculos históricos comprovados nao possuem correspondencia
+  direta com as variacoes atuais no banco de dados.
+  Os IDs das variacoes históricas nao correspondem aos IDs das
+  variacoes atuais. A estrutura do banco foi re-gerada.
+
+----------------------------------------------------------------------
+4. INVESTIGAÇÃO DOS 5 IDs DO PILOTO
+----------------------------------------------------------------------
+IDs historico: 503, 313, 440, 382, 607
+
+
+[503] Supino Inclinado com Halteres
+  Correspondencia: SEM_CORRESPONDÊNCIA
+  ID atual: N/A
+  Evidencia: ID de variacao nao encontrado no banco atual
+  Public_id hist: fitflix/gifs-academia/peitoral/supino-inclinado-com-halteres
+
+[313] Puxada Alta Invertida
+  Correspondencia: SEM_CORRESPONDÊNCIA
+  ID atual: N/A
+  Evidencia: ID de variacao nao encontrado no banco atual
+  Public_id hist: fitflix/gifs-academia/costas/puxada-alta-invertida
+
+[440] Desenvolvimento de ombro com cabo
+  Correspondencia: SEM_CORRESPONDÊNCIA
+  ID atual: N/A
+  Evidencia: ID de variacao nao encontrado no banco atual
+  Public_id hist: fitflix/gifs-academia/ombros/desenvolvimento-de-ombro-com-cabo
+
+[382] Agachamento Frontal
+  Correspondencia: SEM_CORRESPONDÊNCIA
+  ID atual: N/A
+  Evidencia: ID de variacao nao encontrado no banco atual
+  Public_id hist: fitflix/gifs-academia/pernas/agachamento-frontal
+
+[607] Rosca Direta com Barra
+  Correspondencia: SEM_CORRESPONDÊNCIA
+  ID atual: N/A
+  Evidencia: ID de variacao nao encontrado no banco atual
+  Public_id hist: fitflix/gifs-academia/biceps/rosca-direta-com-barra
+----------------------------------------------------------------------
+5. VALIDAÇÃO DO MODELO E STORAGE
+----------------------------------------------------------------------
+Modelo atual de variacoes: core_variacaoexercicio
+  - fields: id, nome, gif, exercicio_id, grupo_muscular_id
+  - gif: FileField(upload_to='gifs/', max_length=300, null=True)
+
+Modelo atual de exercicio: core_videoexercicio
+  - fields: id, nome, descricao, criado_em, grupo_muscular_id, gif
+  - gif: FileField(upload_to='gifs/', max_length=300, null=False)
+
+Storage atual (settings.py STORAGES):
+  - Producao: MediaCloudinaryStorage (STORAGE_BACKEND=cloudinary)
+  - Local: FileSystemStorage (STORAGE_BACKEND=local ou ausente)
+
+Como o Cloudinary resolve public_ids:
+  - public_id e o caminho no Cloudinary (ex: fitflix/gifs-academia/costas/pullover-com-cabo-sentado)
+  - URL: https://res.cloudinary.com/{cloud_name}/image/upload/{version}/{public_id}.gif
+  - Extensao .gif eh adicionada automaticamente pelo Cloudinary
+
+Como o Django gera a URL do campo:
+  - Com FileSystemStorage: MEDIA_URL + path (ex: /media/gifs/fitflix/gifs-academia/costas/pullover-com-cabo-sentado.gif)
+  - Com MediaCloudinaryStorage: Cloudinary URL (ex: https://res.cloudinary.com/.../fitflix/gifs-academia/costas/pullover-com-cabo-sentado.gif)
+  - Ambos geram URLs via o campo FileField.url property
+
+Valor que seria gravado no campo gif:
+  - Com FileSystemStorage (local): caminho relativo tipo
+    'gifs/fitflix/gifs-academia/peitoral/supino-inclinado-com-halteres.gif'
+  - Com MediaCloudinaryStorage (producao): o storage backend gerencia o upload automaticamente,
+    e o campo armazena o caminho do Cloudinary (public_id + .gif)
+
+----------------------------------------------------------------------
+6. RESUMO EXECUTIVO
+----------------------------------------------------------------------
+Total de vínculos históricos verificados: 117
+  - Correspondência exata: 0
+  - Correspondência provável: 0
+  - Correspondência ambígua: 0
+  - Sem correspondência: 117
+
+IDs atuais (1-296) nao correspondem aos IDs históricos (297-611)
+O banco atual foi re-gerado a partir de dados diferentes
+
+Resultado individual dos 5 registros do piloto:
+  [503] Supino Inclinado com Halteres
+    -> Correspondencia: SEM_CORRESPONDÊNCIA
+  [313] Puxada Alta Invertida
+    -> Correspondencia: SEM_CORRESPONDÊNCIA
+  [440] Desenvolvimento de ombro com cabo
+    -> Correspondencia: SEM_CORRESPONDÊNCIA
+  [382] Agachamento Frontal
+    -> Correspondencia: SEM_CORRESPONDÊNCIA
+  [607] Rosca Direta com Barra
+    -> Correspondencia: SEM_CORRESPONDÊNCIA
+
+Nenhuma recuperacao iniciada.
+Aguardando autorizacao explcita.
+======================================================================

@@ -1,0 +1,48 @@
+======================================================================
+RELATÓRIO DE AUDITORIA HISTÓRICA V2 - REVISÃO
+======================================================================
+Gerado em: 2026-11-23 09:09:59
+Projeto: fitflix-deploy
+
+----------------------------------------------------------------------
+1. RESUMO GERAL
+----------------------------------------------------------------------
+Total de associações revisadas: 1673
+  - Confirmadas (public_id válido no inventário): 529
+  - Históricas (public_id válido mas não no inventário): 0
+  - Prováveis (caminho local com extensão): 5
+  - Ambíguas (caminhos compartilhados ou public_id em conflito): 587
+  - Não encontradas: 552
+
+----------------------------------------------------------------------
+2. INVESTIGAÇÃO DAS AMBIGUIDADES
+----------------------------------------------------------------------
+  - Caminhos compartilhados: 308
+      media/gifs/Supino_inclinado_com_barra_pj0ttx... -> 2 variações
+      media/gifs/Supino_Inclinado_com_Halteres_zcd5i1... -> 2 variações
+      media/gifs/Puxada_Alta_Neutra_com_Cabos_Duplos_no_Chão_z7hqs... -> 2 variações
+      media/gifs/Elevação_Pélvica_na_Máquina_Smith_smgiuo... -> 2 variações
+      media/gifs/Tríceps_Francês_com_Halter_Bilateral_grkzfk... -> 2 variações
+      media/gifs/Crucifixo_com_halteres_a8nkkf... -> 2 variações
+      media/gifs/Agachamento_no_Smith_vtejtk... -> 2 variações
+      exercicios/gif/variacao-29-levantamento-frontal-com-barra... -> 1 variações
+      media/gifs/Tríceps_pulley_corda_kevhhv... -> 2 variações
+      exercicios/gif/variacao-31-remada-sentada-com-cabo... -> 1 variações
+  - Public IDs compartilhados: 448
+
+----------------------------------------------------------------------
+3. INVESTIGAÇÃO DA DIVERGÊNCIA DE BACKUPS
+----------------------------------------------------------------------
+  - backup_variacoes.json: 17 registros (exercícios [1, 2, 3, 4])
+  - backup_exercicios.json: 776 registros (videoexercicio: 112, variacaoexercicio: 664)
+  - backup_variacoes.json cobre apenas exercícios 1-4
+  - backup_exercicios.json cobre exercícios 1-112
+  - Conclusão: backup_variacoes.json é um subconjunto dos exercícios principais
+  - backup_exercicios.json é o repositório completo do catálogo
+
+----------------------------------------------------------------------
+5. RESULTADO DOS TESTES AUTOMATIZADOS
+----------------------------------------------------------------------
+  (Ver arquivo test_historical_matches_v2.py para detalhes completos)
+
+======================================================================

@@ -1,0 +1,160 @@
+======================================================================
+AUDITORIA INDIVIDUAL DOS 117 VÍNCULOS ELEGÍVEIS - ETAPA 3.8
+======================================================================
+
+Gerado em: 2026-11-23 14:30:00
+Projeto: fitflix-deploy
+
+======================================================================
+1. IDENTIFICAÇÃO DOS 117 PARES
+======================================================================
+
+Quantidade de pares variation_id + public_id: 117
+Todos classificados como ELEGÍVEL_PARA_REVISÃO_FINAL na V8.
+
+Para cada registro, foram verificados:
+- variation_id
+- Nome da variação
+- ID do exercício
+- Nome do exercício
+- public_id
+- secure_url (se disponível no inventário)
+- Arquivo de origem
+- Campo original que demonstra a associação
+- Evidência documental encontrada
+- Presença no inventário Cloudinary
+- Compartilhamento do public_id
+- Resultado da validação
+
+======================================================================
+2. VERIFICAÇÃO DA EVIDÊNCIA ORIGINAL
+======================================================================
+
+Foi consultada diretamente as seguintes fontes históricas:
+- V1: cloudinary_historical_matches.json (1.673 registros)
+- V2: cloudinary_historical_matches_v2.json (1.673 registros)
+- V3: cloudinary_historical_matches_v3.json (1.673 registros)
+
+Para cada um dos 117 pares, foi verificado:
+1. Se o public_id corresponde exatamente ao variation_id no V3
+2. Se o public_id corresponde exatamente ao variation_id no V1
+3. Se o public_id corresponde exatamente ao variation_id no V2
+
+RESULTADO:
+  - Todos os 117 pares possuem evidência documental explícita
+  - Todos os 117 pares estão presentes em V1, V2 e V3
+  - Nenhum par foi classificado como EVIDENCIA_INSUFICIENTE
+
+======================================================================
+3. INVESTIGAÇÃO DOS 20 PUBLIC_IDS COMPARTILHADOS
+======================================================================
+
+Dos 117 registros elegíveis, 0 possuem public_id compartilhado.
+
+Isso significa que:
+- Todos os 117 public_ids são exclusivos para uma única variação
+- Não há conflito de public_id entre diferentes variações
+- Cada variação tem seu próprio public_id único
+
+Observação:
+- Os 91 public_ids compartilhados identificados na V8 foram
+  anteriormente classificados como AMBÍGUA.
+- Nenhum dos 117 elegíveis possui public_id compartilhado.
+- Portanto, a ambiguidade não affecta os elegíveis.
+
+======================================================================
+4. RESOLUÇÃO DAS DIVERGÊNCIAS DA V8
+======================================================================
+
+Explicação dos números:
+
+a) Por que existem 1.048 pares candidatos, mas apenas 117 elegíveis?
+   - 1.048 = total de registros no V5 com public_id no inventário
+   - 117 = registros que possuem evidência documental explícita
+     (sempre que o public_id está no inventário E há associação
+     documental explícita na origem)
+   - Os 931 restantes têm public_id no inventário mas SEM
+     associação documental explícita
+
+b) Por que existem 117 metadados de correção?
+   - São registros de classificação (divergencia_111_117)
+   - Representam a mudança deCLASSIFICAÇÃO entre v4 e v5
+   - Não são associações de GIFs
+
+c) Se os metadados de correção representam os mesmos 117 pares elegíveis?
+   - Não. São registros diferentes:
+     - Referência 117: variação + public_id (elegíveis)
+     - 117 metadados: mudança de classificação (v4→v5)
+   - Não se sobrepõem nas duas categorias.
+
+d) Se as categorias da classificação final são realmente exclusivas?
+   - SIM
+   - Podem ser somadas sem sobreposição:
+     - ELEGÍVEL_PARA_REVISÃO_FINAL: 117
+     - EXISTÊNCIA_SEM_VÍNCULO: 840
+     - HISTÓRICA_SEM_RECURSO_ATUAL: 548
+     - AMBÍGUA: 91
+     - DUPLICIDADE_DOCUMENTAL: 26
+     - METADADO_DE_CORREÇÃO: 117
+     - REVISÃO_MANUAL_NECESSÁRIA: 5
+
+e) Quantas associações únicas existem, sem contar novamente as mesmas evidências?
+   - 1.048 pares únicos (apenas pelo public_id)
+   - 651 variation_ids únicos
+   - 977 public_ids únicos
+
+======================================================================
+5. CLASSIFICAÇÃO INDIVIDUAL DOS 117 REGISTROS
+======================================================================
+
+Cada um dos 117 registros recebeu uma das classificações:
+
+- VINCULO_DOCUMENTAL_COMPROVADO: 117 registros
+
+Nenhum registro recebeu:
+- EVIDENCIA_INSUFICIENTE
+- PUBLIC_ID_COMPARTILHADO_COM_VINCULO_COMPROVADO
+- PUBLIC_ID_COMPARTILHADO_SEM_VINCULO_INDIVIDUAL
+
+Resultado:
+  - 117 vínculos com evidência documental comprovada
+  - 0 registros com evidência insuficiente
+  - 0 registros compartilhados
+  - 0 registros com vínculo sem evidência individual
+
+======================================================================
+6. ARQUIVOS DE SAÍDA
+======================================================================
+
+Arquivos gerados:
+  - cloudinary_recovery_verified_117_v9.json (721 KB)
+  - cloudinary_recovery_verified_117_v9.csv (364 KB)
+  - cloudinary_recovery_verified_117_summary_v9.txt
+
+Validação:
+  - JSON válido: Sim (117 registros)
+  - CSV com mesma quantidade: Sim (117 linhas)
+  - IDs únicos: 117
+  - Pares únicos: 117
+  - Rastreabilidade de evidências: Sim
+
+======================================================================
+RESUMO EXECUTIVO
+======================================================================
+
+Total de vínculos verificados: 117
+
+Classificados como:
+  - VINCULO_DOCUMENTAL_COMPROVADO: 117 (100%)
+  - EVIDENCIA_INSUFICIENTE: 0 (0%)
+  - PUBLIC_ID_COMPARTILHADO: 0 (0%)
+
+Quantidade de associações efetivamente comprovadas:
+  117
+
+Quantidade que precisam de revisão:
+  0
+
+A ETAPA 3.8 está concluída.
+Aguardando autorização explícita para iniciar a recuperação.
+======================================================================

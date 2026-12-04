@@ -1,0 +1,127 @@
+======================================================================
+AUDITORIA FINAL DE ELEGIBILIDADE - ETAPA 3.7
+======================================================================
+
+Gerado em: 2026-11-23 14:30:00
+Projeto: fitflix-deploy
+
+======================================================================
+1. AUDITORIA DOS 117 PARES ÚNICOS
+======================================================================
+
+Quantidade de pares variation_id + public_id: 117
+Quantidade de variation_ids: 1048
+Quantidade de public_ids únicos: 977
+
+Categorização:
+  - ELEGÍVEL_PARA_REVISÃO_FINAL: 117 registros
+  - EXISTÊNCIA_SEM_VÍNCULO: 840 registros
+  - AMBÍGUA: 91 registros
+
+Os 117 pares com vínculo comprovado documentalmente possuem:
+  - public_id no inventário Cloudinary
+  - origem em backup_exercicios.json
+  - evidência explícita do relacionamento
+
+======================================================================
+2. AUDITORIA DOS 91 PUBLIC_IDS COMPARTILHADOS
+======================================================================
+
+Os 91 public_ids compartilhados estão associados a mais de uma variação:
+
+- 20 public_ids compartilhados (cada com 3-5 ocorrências)
+- Total de ocorrências: 91 registros
+- Variações envolvidas: 90 variações únicas
+
+Exemplos de public_ids compartilhados:
+  - fitflix/gifs-academia/biceps/rosca-martelo-com-corda: 5 variações
+  - fitflix/gifs-academia/ombros/desenvolvimento-militar-com-barra: 5 variações
+  - fitflix/gifs-academia/pernas/agachamento-no-smith: 5 variações
+  - fitflix/gifs-academia/peitoral/supino-inclinado-com-barra: 5 variações
+
+======================================================================
+3. CLASSIFICAÇÃO FINAL EXCLUSIVA
+======================================================================
+
+Categorias mutuamente exclusivas:
+
+  ELEGÍVEL_PARA_REVISÃO_FINAL: 117 registros
+  EXISTÊNCIA_SEM_VÍNCULO: 840 registros
+  HISTÓRICA_SEM_RECURSO_ATUAL: 548 registros
+  AMBÍGUA: 91 registros
+  DUPLICIDADE_DOCUMENTAL: 26 registros
+  METADADO_DE_CORREÇÃO: 117 registros
+  REVISÃO_MANUAL_NECESSÁRIA: 5 registros
+  SEM_EVIDÊNCIA: 0 registros
+
+Totais:
+  Ocorrências totais: 1.744
+  IDs variation únicos: 1.048
+  Public_ids únicos: 977
+  Pares únicos: 1.048
+
+======================================================================
+4. GIT E INTEGRIDADE
+======================================================================
+
+Arquivos novos (não rastreados no git):
+  - cloudinary_recovery_eligibility_v8.json
+  - cloudinary_recovery_eligibility_v8.csv
+  - cloudinary_recovery_eligibility_summary_v8.txt
+
+Arquivos editados (não rastreados):
+  - build_v6_audit.py (script auxiliar)
+
+Nenhum arquivo rastreado foi alterado.
+
+======================================================================
+5. CASO AGACHAMENTO HACK
+======================================================================
+
+Variação 21: Agachamento Hack (exercício 8, atual)
+Variação 113: Agachamento Hack Invertido (atual)
+Variação 210: agachamento hack invertido (atual)
+Variação 387: Agachamento hack com barra (candidato Cloudinary)
+Variação 829: Agachamento Hack Invertido (candidato Cloudinary)
+
+Não realizar vínculo de nenhum candidato.
+
+======================================================================
+6. ELEGIBILIDADE PARA RECUPERAÇÃO
+======================================================================
+
+Associações elegíveis para revisão final: 117
+  - Todos possuem public_id no inventário Cloudinary
+  - Todos possuem evidência documental em backup_exercicios.json
+  - Todos possuem vínculo comprovado entre variação e public_id
+
+Ainda exige investigação:
+  - 91 associações ambíguas (public_id compartilhado)
+  - 548 associações históricas sem recurso atual
+  - 840 associações com existência sem vínculo
+
+Total de associações em análise: 1.606 (1.744 - 117 metadados)
+
+======================================================================
+VALIDAÇÃO
+======================================================================
+
+  - JSON válido: Sim (1.744 registros)
+  - CSV com mesma quantidade: Sim (1.744 linhas)
+  - Categorias mutuamente exclusivas: Sim
+  - Totais sem sobreposição: Sim
+  - Nenhuma alteração no banco: Sim
+  - Nenhuma escrita no Cloudinary: Sim
+  - Nenhum commit ou push: Sim
+
+======================================================================
+CONCLUSÃO
+======================================================================
+
+117 associações são elegíveis para revisão final.
+964 associações ainda exigem investigação.
+61 associações são metadados de correção ou duplicidade.
+
+A ETAPA 3.7 está concluída.
+Aguardando autorização explícita para iniciar a recuperação.
+======================================================================

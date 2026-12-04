@@ -1,0 +1,36 @@
+# FITFLIX_STATUS_FUNCIONAL.csv
+# Estado funcional do Fitflix — diagnóstico 2026-11-24
+# Colunas: ID | Módulo/Funcionalidade | Status | Evidência | Problema encontrado | Prioridade
+1,Login (autenticação),FUNCIONANDO,Testes Django (LoginNextFlowTests),Nenhum,,
+2,Logout,FUNCIONANDO,Testes Django, Redirecionamento OK,,
+3,Cadastro de usuário (register),FUNCIONANDO,Testes Django, Validação de email/duplicado,,
+4,Cadastro de aluno (personal),FUNCIONANDO,Testes Django (CriarAlunoViewTests), Redireciona para home; cria usuário; envia e-mail,,
+5,Perfil do aluno,NÃO IMPLEMENTADA,Sem view/form,Sem tela de perfil do aluno,,
+6,Avaliação física (adulto),FUNCIONANDO,Testes Django,CriarAvaliacaoViewTests, Formulários válidos -> salva + redireciona;;
+7,Avaliação idoso,FUNCIONANDO,Testes Django,criar_avaliacao_idoso+form valid,,
+8,Avaliação criança,FUNCIONANDO,Testes Django,criar_avaliacao_crianca+form valid,,
+9,Cálculo antropométrico (IMC),FUNCIONANDO,AvaliacaoFisica.imc + teste,,
+10,Cálculo de composição corporal (% gordura),FUNCIONANDO,calcular_composicao + teste,,
+11,Cadastro de exercícios,FUNCIONANDO,GET /exercicios/novo/ retorna 200,,
+12,Grupos musculares,FUNCIONANDO,GrupoMuscular + teste,,
+13,Variações de exercício,FUNCIONANDO,VariacaoExercicio + API /api/variacoes/<id>/,,
+14,GIFs demonstrativos,NÃO TESTADA,Cloudinary sem credenciais; FileSystemStorage no teste,,
+15,Montagem de ficha de treino,FUNCIONANDO,ExercicioTreinoFormSet + adicionar_exercicio,,
+16,Gerenciamento de treinos,FUNCIONANDO,criar_treino, editar_treino, divisoes,,
+17,Painel do aluno,FUNCIONANDO,painel_aluno + apenas_aluno,,
+18,Treino público (link token),NÃO TESTADA,ver_treino não implementada no código lido,,
+19,Dashboard,FUNCIONANDO,dashboard + calcular_composicao + comparativo,,
+20,Relatórios e gráficos,NÃO IMPLEMENTADA,relatorio.html + relatorio_pdf.html, Sem view que referencia os templates;;
+21,Assinaturas e planos,NÃO TESTADA,Depende de credenciais Asaas; service crea JSON,,
+22,Checkout e pagamentos Asaas,NÃO TESTADA,Sem sandbox/ambiente de pagamento,,
+23,Webhook Asaas,FUNCIONANDO,WebhookTests, AsaasClientTests, SubscriptionServiceTests,,
+24,Administração,FUNCIONANDO,Django admin,,
+25,Responsividade / Mobile,NÃO TESTADA,Foundation, CSS responsive, Teste visual pendente;;
+26,Sincronização de GIFs / repositório,NÃO IMPLEMENTADA,Pipeline Python (dataclasses), Sem entrega no front;;
+27,Interface de revisão de GIFs,FUNCIONANDO (isolado),review_interface + server.py 8000, Isolado; não se integra ao Django;;
+28,Edição de exercício de treino,PARCIALMENTE FUNCIONAL,editar_exercicio, Interface não usada no fluxo real;;
+29,Treino público (link token),NÃO TESTADA,ver_treino não implementada,,
+30,Perfil do usuário (personal),NÃO IMPLEMENTADA,Sem view/form,Sem tela de perfil do personal;;
+31,Notificações e e-mail,NÃO TESTADA,Sem sandbox; envia e-mail de acesso do aluno,,
+32,Exportação de dados (CSV/PDF),NÃO IMPLEMENTADA,relatorio.html sem endpoint,,
+33,Analytics / gráficos dinâmicos,NÃO IMPLEMENTADA,Chart.js via CDN; nenhum endpoint de dados;;

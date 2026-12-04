@@ -1,0 +1,32 @@
+======================================================================
+LISTA SEGURA DE RECUPERAÇÃO - ETAPA 3.4
+======================================================================
+Gerado em: 2026-11-23 11:00:00
+Projeto: fitflix-deploy
+
+----------------------------------------------------------------------
+1. RESUMO GERAL
+----------------------------------------------------------------------
+Total de candidatos: 1048
+  - Com evidência direta (backup): 117
+  - Sem evidência direta: 931
+  - Public_ids compartilhados: 91
+
+----------------------------------------------------------------------
+2. CLASSIFICAÇÃO DAS CANDIDATAS
+----------------------------------------------------------------------
+  - Evidência direta: backup ou registro histórico relacionando explicitamente variação e public_id
+  - Existência sem vínculo comprovado: public_id existe no inventário, mas não há prova do relacionamento
+  - Associação ambígua: mais de um candidato possível (public_id compartilhado)
+
+----------------------------------------------------------------------
+3. CASO AGACHAMENTO HACK (ID 21)
+----------------------------------------------------------------------
+  Variação atual ID 21: Agachamento Hack (exercício 8)
+  Candidatos Cloudinary encontrados:
+    1. fitflix/gifs-academia/pernas/agachamento-hack-invertido.gif
+    2. exercicios/gif/variacao-829-agachamento-hack-invertido
+    3. exercicios/gif/variacao-210-agachamento-hack-invertido
+  Recomendação: Não vincular nenhum candidato sem revisão manual
+
+======================================================================
