@@ -17,3 +17,34 @@ webhook_debug.txt
 backup_*.json
 # Ambiente virtual local
 venv311/
+
+# Scripts de diagnóstico e correção locais
+check_eol.py
+diagnose_teste.py
+inspect_local.py
+investigate_v3.py
+investigate_v8.py
+probe_probe3.py
+fix2.py
+fix3.py
+fix_tests.py
+
+# Cópia de backup do log de diagnóstico do PowerShell
+NUL
+
+# HTML temporário de referência
+tmp.html
+
+# Backups e cópias de trabalho de testes do checkout
+core/tests_checkout_orchestration_service.py.bak2
+core/tests_checkout_orchestration_service.py.bak3
+core/tests_checkout_orchestration_service.py.bak4
+core/tests_checkout_orchestration_service.py.bak_backup
+core/tests_checkout_orchestration_service.py.myversion
+core/tests_checkout_orchestration_service.py.working
+
+# Diretórios temporários de teste e validação
+tmp_backup_fresh/
+tmp_backup_test/
+tmp_browser_val/
+tmp_visual_state_test/
