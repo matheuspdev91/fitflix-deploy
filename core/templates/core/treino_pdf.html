@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ treino.nome }} - FitFlix</title>
+    <style>
+        /* ============================================================
+           FITFLIX — Template de PDF de Treino (Refinado)
+           Identidade visual: verde neon #00ff88, prata, fundo escuro
+           Otimizado para WeasyPrint 70.0 — impressão A4
+           ============================================================ */
+
+        @page {
+            size: A4;
+            margin: 14mm 12mm 16mm 12mm;
+            @top-center {
+                content: "FitFlix — Treino Personalizado";
+                font-family: "Barlow Condensed", "Liberation Sans", sans-serif;
+                font-size: 7pt;
+                color: #888;
+                letter-spacing: 0.15em;
+                text-transform: uppercase;
+                border-bottom: 1px solid #e0e0e0;
+                padding-bottom: 2pt;
+                margin-bottom: 5pt;
+                width: 100%;
+            }
+            @bottom-center {
+                content: "Página " counter(page) " de " counter(pages);
+                font-family: "Barlow Condensed", "Liberation Sans", sans-serif;
+                font-size: 7pt;
+                color: #888;
+                letter-spacing: 0.15em;
+                text-transform: uppercase;
+                border-top: 1px solid #e0e0e0;
+                padding-top: 2pt;
+                margin-top: 5pt;
+                width: 100%;
+            }
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: "Inter", "Liberation Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            font-size: 9pt;
+            line-height: 1.45;
+            color: #1a1a1a;
+            margin: 0;
+            padding: 0;
+            background: #ffffff;
+        }
+
+        /* ============ CABEÇALHO ============ */
+        .pdf-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            border-bottom: 4px solid #00ff88;
+            margin-bottom: 18px;
+            background: #0a0a0a;
+            border-radius: 8px;
+        }
+
+        .logo-ff {
+            width: 48px;
+            height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #c9d6df 0%, #90a4ae 35%, #607d8b 100%);
+            color: #000;
+            font-family: "Barlow Condensed", "Liberation Sans", sans-serif;
+            font-size: 22px;
+            font-weight: 900;
+            letter-spacing: -0.02em;
+            box-shadow: 0 4px 12px rgba(0, 255, 136, 0.35);
+            border: 2px solid rgba(0, 255, 136, 0.25);
+            flex-shrink: 0;
+        }
+
+        .logo-ff img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            border-radius: 8px;
+        }
+
+        .logo-ff.text-only {
+            font-size: 19px;
+            display: grid;
+            place-items: center;
+            text-transform: uppercase;
+        }
+
+        .brand-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .brand-eyebrow {
+            display: block;
+            font-family: "Barlow Condensed", "Liberation Sans", sans-serif;
+            font-size: 7pt;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: #00ff88;
+            font-weight: 800;
+            margin: 0 0 1px 0;
+        }
+
+        .brand-name {
+            display: block;
+            font-family: "Barlow Condensed", "Liberation Sans", sans-serif;
+            font-size: 18px;
+            font-weight: 900;
+            color: #ffffff;
+            letter-spacing: -0.02em;
+            margin: 0 0 1px 0;
+            text-shadow: 0 0 10px rgba(0, 255, 136, 0.2);
+        }
+
+        .brand-sub {
+            display: block;
+            font-size: 7pt;
+            color: #aaa;
+            margin: 0;
+        }
+
+        .doc-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 5px 10px;
+            border-radius: 999px;
+            border: 1px solid #00ff88;
+            background: rgba(0, 255, 136, 0.08);
+            color: #00cc6d;
+            font-family: "Barlow Condensed", "Liberation Sans", sans-serif;
+            font-size: 7pt;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            flex-shrink: 0;
+        }
+
+        /* ============ IDENTIFICAÇÃO ============ */
+        .identification {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+        }
+
+        .id-card {
+            flex: 1;
+            min-width: 120px;
+            padding: 10px 12px;
+            border-radius: 8px;
+            border: 1px solid #e8e8e8;
+            background: #fafafa;
+        }
+
+        .id-card h3 {
+            margin: 0 0 4px 0;
+            font-family: "Barlow Condensed", "Liberation Sans", sans-serif;
+            font-size: 8.5pt;
+            font-weight: 800;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: #00ff88;
+        }
+
+        .id-card p {
+            margin: 0;
+            font-size: 9pt;
+            font-weight: 700;
+            color: #1a1a1a;
+            word-break: break-word;
+        }
+
+        .id-card p small {
+            font-weight: 400;
+            font-size: 7pt;
+            color: #888;
+            display: block;
+            margin-top: 1px;
+        }
+
+        /* ============ OBJETIVO / OBSERVAÇÕES ============ */
+        .objective-section {
+            margin-bottom: 16px;
+        }
+
+        .objective-section h3 {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin: 0 0 8px 0;
+            font-family: "Barlow Condensed", "Liberation Sans", sans-serif;
+            font-size: 9.5pt;
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: #0a0a0a;
+        }
+
+        .objective-section h3::before {
+            content: "";
+            display: inline-block;
+            width: 3px;
+            height: 14px;
+            background: #00ff88;
+            border-radius: 1.5px;
+        }
+
+        .objective-text {
+            padding: 10px 14px;
+            border-radius: 6px;
+            border: 1px solid #e8e8e8;
+            background: #fbfbfb;
+            color: #333;
+            font-size: 8.5pt;
+            line-height: 1.5;
+        }
+
+        .objective-text p {
+            margin: 0 0 6px 0;
+        }
+
+        .objective-text p:last-child {
+            margin-bottom: 0;
+        }
+
+        /* ============ DIVISÕES ============ */
+        .division {
+            page-break-inside: auto;
+            margin-bottom: 16px;
+            break-inside: auto;
+        }
+
+        /* Evitar quebra entre cabeçalho da divisão e primeiro exercício */
+        .division-header {
+            break-after: avoid;
+        }
+
+        .division-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 9px 14px;
+            border-radius: 6px;
+            background: #0a0a0a;
+            border-left: 4px solid #00ff88;
+            break-after: avoid-page;
+        }
+
+        .division-letter {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 28px;
+            height: 28px;
+            border-radius: 6px;
+            background: #00ff88;
+            color: #000;
+            font-family: "Barlow Condensed", "Liberation Sans", sans-serif;
+            font-size: 13px;
+            font-weight: 900;
+            flex-shrink: 0;
+        }
+
+        .division-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .division-name {
+            margin: 0;
+            font-family: "Barlow Condensed", "Liberation Sans", sans-serif;
+            font-size: 12pt;
+            font-weight: 900;
+            color: #ffffff;
+            letter-spacing: -0.01em;
+        }
+
+        .division-desc {
+            margin: 1px 0 0 0;
+            font-size: 7pt;
+            color: #aaa;
+        }
+
+        .division-exercises {
+            margin-top: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        /* ============ EXERCÍCIOS ============ */
+        .exercise {
+            display: flex;
+            gap: 10px;
+            padding: 10px 12px;
+            border-radius: 6px;
+            border: 1px solid #e8e8e8;
+            background: #ffffff;
+            break-inside: avoid;
+            margin-bottom: 8px;
+            align-items: flex-start;
+        }
+
+        .exercise-number {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 26px;
+            height: 26px;
+            border-radius: 5px;
+            background: #f2f2f2;
+            color: #00cc6d;
+            font-family: "Barlow Condensed", "Liberation Sans", sans-serif;
+            font-size: 12px;
+            font-weight: 900;
+            flex-shrink: 0;
+        }
+
+        .exercise-image {
+            width: 78px;
+            height: 78px;
+            border-radius: 6px;
+            overflow: hidden;
+            border: 1px solid #e0e0e0;
+            background: #f7f7f7;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .exercise-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            display: block;
+        }
+
+        .exercise-image.placeholder {
+            font-family: "Barlow Condensed", "Liberation Sans", sans-serif;
+            font-size: 6.5pt;
+            color: #999;
+            text-align: center;
+            line-height: 1.3;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            padding: 5px;
+        }
+
+        .exercise-content {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .exercise-name {
+            margin: 0 0 3px 0;
+            font-family: "Barlow Condensed", "Liberation Sans", sans-serif;
+            font-size: 10.5pt;
+            font-weight: 900;
+            color: #1a1a1a;
+            letter-spacing: -0.01em;
+            word-break: break-word;
+        }
+
+        .exercise-variation {
+            margin: 0 0 5px 0;
+            font-size: 7pt;
+            color: #00cc6d;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+        }
+
+        .exercise-meta {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 6px;
+            margin-bottom: 5px;
+        }
+
+        .meta-item {
+            display: flex;
+            flex-direction: column;
+            gap: 1px;
+        }
+
+        .meta-label {
+            font-size: 6pt;
+            font-weight: 900;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: #888;
+        }
+
+        .meta-value {
+            font-size: 8pt;
+            font-weight: 700;
+            color: #1a1a1a;
+            white-space: nowrap;
+        }
+
+        .meta-value.carga {
+            color: #00cc6d;
+        }
+
+        .exercise-obs {
+            margin: 0;
+            font-size: 7pt;
+            color: #666;
+            font-style: italic;
+            padding-top: 3px;
+            border-top: 1px dashed #e0e0e0;
+            word-break: break-word;
+        }
+
+        /* ============ RODAPÉ ============ */
+        .pdf-footer {
+            margin-top: 20px;
+            padding-top: 10px;
+            border-top: 4px solid #00ff88;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .footer-logo {
+            width: 28px;
+            height: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 6px;
+            background: linear-gradient(135deg, #c9d6df 0%, #90a4ae 35%, #607d8b 100%);
+            color: #000;
+            font-family: "Barlow Condensed", "Liberation Sans", sans-serif;
+            font-size: 14px;
+            font-weight: 900;
+            flex-shrink: 0;
+        }
+
+        .footer-logo img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            border-radius: 5px;
+        }
+
+        .footer-logo.text-only {
+            font-size: 12px;
+            display: grid;
+            place-items: center;
+            text-transform: uppercase;
+        }
+
+        .footer-info {
+            flex: 1;
+        }
+
+        .footer-brand {
+            margin: 0;
+            font-family: "Barlow Condensed", "Liberation Sans", sans-serif;
+            font-size: 13px;
+            font-weight: 900;
+            color: #0a0a0a;
+        }
+
+        .footer-slogan {
+            margin: 1px 0 0 0;
+            font-size: 6.5pt;
+            color: #888;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+        }
+
+        /* ============ UTILITÁRIOS ============ */
+        .section-divider {
+            height: 1px;
+            background: #e8e8e8;
+            margin: 14px 0;
+        }
+
+        /* Evitar que títulos fiquem órfãos no final da página */
+        .division-header, .exercise {
+            break-after: avoid;
+        }
+
+        .division-header {
+            break-before: avoid-page;
+        }
+
+        /* Forçar nova página apenas quando necessário, não após cada divisão */
+        .division {
+            break-inside: auto;
+        }
+
+        @media print {
+            body {
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Cabeçalho -->
+    <header class="pdf-header">
+        {% if logo_url %}
+        <div class="logo-ff">
+            <img src="{{ logo_url }}" alt="Logo FitFlix">
+        </div>
+        {% else %}
+        <div class="logo-ff text-only">FF</div>
+        {% endif %}
+
+        <div class="brand-info">
+            <span class="brand-eyebrow">FitFlix</span>
+            <h1 class="brand-name">FIT<span style="color:#00ff88;">FLIX</span></h1>
+            {% if slogan %}
+            <p class="brand-sub">{{ slogan }}</p>
+            {% else %}
+            <p class="brand-sub">Treino personalizado — criado pelo seu personal</p>
+            {% endif %}
+        </div>
+
+        <span class="doc-badge">PDF de Treino</span>
+    </header>
+
+    <!-- Identificação -->
+    <div class="identification">
+        <div class="id-card">
+            <h3>Treino</h3>
+            <p>{{ treino.nome }}<small>{{ treino.criado_em_formatada }}</small></p>
+        </div>
+        <div class="id-card">
+            <h3>Personal</h3>
+            <p>{{ personal.nome }}<small>{{ personal.email }}</small></p>
+        </div>
+        <div class="id-card">
+            <h3>Aluno</h3>
+            <p>{{ aluno.nome }}</p>
+        </div>
+        <div class="id-card">
+            <h3>Emissão</h3>
+            <p>{{ data_emissao }}</p>
+        </div>
+    </div>
+
+    <!-- Objetivo / Observações gerais -->
+    {% if treino.descricao %}
+    <div class="objective-section">
+        <h3>Objetivo &amp; Observações</h3>
+        <div class="objective-text">
+            <p><strong>Descrição do treino:</strong> {{ treino.descricao }}</p>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Divisões e exercícios -->
+    {% for divisao in divisoes %}
+    <div class="division">
+        <div class="division-header">
+            <span class="division-letter">{{ divisao.letter|default:forloop.counter }}</span>
+            <div class="division-info">
+                <h2 class="division-name">{{ divisao.nome }}</h2>
+                {% if divisao.descricao %}
+                <p class="division-desc">{{ divisao.descricao }}</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="division-exercises">
+            {% for exercicio in divisao.exercicios %}
+            <div class="exercise">
+                <span class="exercise-number">{{ forloop.counter }}</span>
+
+                {% if exercicio.imagem_src %}
+                <div class="exercise-image">
+                    <img src="{{ exercicio.imagem_src }}" alt="{{ exercicio.variacao.nome }}">
+                </div>
+                {% else %}
+                <div class="exercise-image placeholder">
+                    Sem<br>imagem
+                </div>
+                {% endif %}
+
+                <div class="exercise-content">
+                    <h3 class="exercise-name">{{ exercicio.variacao.nome }}</h3>
+                    {% if exercicio.variacao.nome != exercicio.exercicio.nome %}
+                    <p class="exercise-variation">{{ exercicio.exercicio.nome }}</p>
+                    {% endif %}
+
+                    <div class="exercise-meta">
+                        <div class="meta-item">
+                            <span class="meta-label">Séries</span>
+                            <span class="meta-value">{{ exercicio.series }}</span>
+                        </div>
+                        <div class="meta-item">
+                            <span class="meta-label">Repetições</span>
+                            <span class="meta-value">{{ exercicio.repeticoes }}</span>
+                        </div>
+                        <div class="meta-item">
+                            <span class="meta-label">Carga</span>
+                            <span class="meta-value carga">{{ exercicio.carga|default:"—" }}</span>
+                        </div>
+                        <div class="meta-item">
+                            <span class="meta-label">Descanso</span>
+                            <span class="meta-value">{{ exercicio.descanso }}s</span>
+                        </div>
+                    </div>
+
+                    {% if exercicio.observacoes %}
+                    <p class="exercise-obs">{{ exercicio.observacoes }}</p>
+                    {% endif %}
+                </div>
+            </div>
+            {% empty %}
+            <p style="font-size:8pt; color:#999; font-style:italic;">Nenhum exercício nesta divisão.</p>
+            {% endfor %}
+        </div>
+    </div>
+
+    {% if not forloop.last %}
+    <div class="section-divider"></div>
+    {% endif %}
+    {% empty %}
+    <div style="text-align:center; padding:30px; color:#666; font-style:italic;">
+        Nenhuma divisão configurada para este treino.
+    </div>
+    {% endfor %}
+
+    <!-- Rodapé -->
+    <footer class="pdf-footer">
+        {% if logo_url %}
+        <div class="footer-logo">
+            <img src="{{ logo_url }}" alt="Logo FitFlix">
+        </div>
+        {% else %}
+        <div class="footer-logo text-only">FF</div>
+        {% endif %}
+
+        <div class="footer-info">
+            <p class="footer-brand">FitFlix</p>
+            {% if slogan %}
+            <p class="footer-slogan">{{ slogan }}</p>
+            {% else %}
+            <p class="footer-slogan">TREINE • EVOLUA • SUPERE</p>
+            {% endif %}
+        </div>
+    </footer>
+
+</body>
+</html>

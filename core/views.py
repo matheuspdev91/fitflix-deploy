@@ -1,5 +1,5 @@
 from django.core.exceptions import PermissionDenied
-from django.http import Http404, JsonResponse, HttpResponseForbidden
+from django.http import Http404, JsonResponse, HttpResponseForbidden, FileResponse
 from core.services.asaas.subscription_service import SubscriptionService
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
@@ -12,6 +12,7 @@ from django.conf import settings
 from django.utils.http import url_has_allowed_host_and_scheme
 from urllib.parse import urlencode, urlparse
 from decimal import Decimal
+import logging
 import secrets
 import string
 from collections import defaultdict

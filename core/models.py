@@ -7,6 +7,8 @@ from django.db import models
 import uuid
 from django.utils import timezone
 
+from .storages import documento_storage
+
 
 # ========================
 # USUÁRIO
@@ -642,3 +644,121 @@ class PerfilDeTeste(models.Model):
     @property
     def expirado(self):
         return timezone.now() >= self.expira_em
+
+# ========================
+# DOCUMENTO DE TREINO (PDF)
+# ========================
+
+
+def caminho_documento_treino(instance, filename):
+    """Nome único e não adivinhável para cada PDF emitido.
+
+    O caminho usa o treino de origem e o número da versão apenas para
+    organização; o nome final inclui UUID4 para nunca sobrescrever um
+    documento já emitido.
+    """
+    return (
+        f"treino_{instance.versao.treino_id}/"
+        f"v{instance.versao.numero}/"
+        f"{uuid.uuid4().hex}.pdf"
+    )
+
+
+class TreinoVersao(models.Model):
+    """Snapshot imutável do treino no momento da emissão do PDF.
+
+    ``conteudo`` guarda todos os dados necessários para reproduzir o
+    documento (identificação, divisões, exercícios e imagens já
+    processadas). ``hash`` é o SHA-256 do JSON canônico desse conteúdo.
+
+    Uma versão emitida nunca pode ser alterada: qualquer tentativa de
+    ``save()`` em uma instância já persistida é rejeitada.
+    """
+
+    treino = models.ForeignKey(
+        Treino,
+        on_delete=models.CASCADE,
+        related_name="versoes",
+    )
+    numero = models.PositiveIntegerField()
+    conteudo = models.JSONField()
+    hash = models.CharField(max_length=64)
+    # Assinatura do conteúdo "lógico" (sem data de emissão nem bytes de
+    # imagem). Usada para decidir se o treino mudou desde a última versão.
+    assinatura_conteudo = models.CharField(max_length=64)
+    criado_em = models.DateTimeField(auto_now_add=True)
+    criado_por = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="versoes_treino_emitidas",
+    )
+
+    class Meta:
+        ordering = ["treino", "numero"]
+        unique_together = ("treino", "numero")
+        verbose_name = "Versão de treino"
+        verbose_name_plural = "Versões de treino"
+
+    def save(self, *args, **kwargs):
+        if self.pk is not None:
+            raise ValidationError(
+                "Snapshots de treino são imutáveis e não podem ser alterados."
+            )
+        return super().save(*args, **kwargs)
+
+    def __str__(self):
+        return f"{self.treino.nome} - v{self.numero}"
+
+
+class DocumentoTreino(models.Model):
+    """PDF materializado de uma versão de treino.
+
+    O arquivo é gravado em storage privado (fora de MEDIA_ROOT) e só é
+    servido por uma view autenticada. O hash/tamanho permitem verificar a
+    integridade do arquivo emitido.
+    """
+
+    STATUS_GERANDO = "GERANDO"
+    STATUS_PRONTO = "PRONTO"
+    STATUS_FALHOU = "FALHOU"
+    STATUS_CHOICES = (
+        (STATUS_GERANDO, "Gerando"),
+        (STATUS_PRONTO, "Pronto"),
+        (STATUS_FALHOU, "Falhou"),
+    )
+
+    versao = models.OneToOneField(
+        TreinoVersao,
+        on_delete=models.CASCADE,
+        related_name="documento",
+    )
+    arquivo = models.FileField(
+        upload_to=caminho_documento_treino,
+        storage=documento_storage,
+        max_length=300,
+    )
+    hash_arquivo = models.CharField(max_length=64)
+    tamanho = models.PositiveBigIntegerField(default=0)
+    status = models.CharField(
+        max_length=20,
+        choices=STATUS_CHOICES,
+        default=STATUS_PRONTO,
+    )
+    criado_em = models.DateTimeField(auto_now_add=True)
+    criado_por = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="documentos_treino_emitidos",
+    )
+
+    class Meta:
+        ordering = ["-versao__numero"]
+        verbose_name = "Documento de treino"
+        verbose_name_plural = "Documentos de treino"
+
+    def __str__(self):
+        return f"{self.versao.treino.nome} - v{self.versao.numero}"
