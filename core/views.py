@@ -69,8 +69,11 @@ from .forms import (
 
 from .email_service import enviar_email_acesso_aluno
 from .decorators import apenas_personal, acesso_profissional_ou_aluno, _profissional_tem_acesso_comercial, precisa_acesso_profissional
+from core.services.validacao_midia import ValidadorMidiaExercicio
 
 User = get_user_model()
+
+logger = logging.getLogger(__name__)
 
 # ==================
 # HOME
@@ -890,13 +893,14 @@ def criar_divisao(request, treino_id):
             messages.success(request, "Divisão criada com sucesso.")
             return redirect("core:editar_treino", treino_id=treino.id)
         messages.error(request, "Corrija os erros para criar a divisão.")
-        return render(
-            request,
-            "core/editar_divisao.html",
-            {"treino": treino, "form": form},
-        )
+    else:
+        form = DivisaoTreinoForm(treino=treino)
 
-    return redirect("core:editar_treino", treino_id=treino.id)
+    return render(
+        request,
+        "core/editar_divisao.html",
+        {"treino": treino, "form": form},
+    )
 
 
 @login_required
@@ -996,6 +1000,8 @@ def adicionar_exercicio(request, treino_id):
     )
     divisoes = DivisaoTreino.objects.filter(treino=treino)
 
+    validador = ValidadorMidiaExercicio()
+
     divisao_selecionada = None
     if request.method == "GET" and request.GET.get("divisao"):
         try:
@@ -1004,9 +1010,10 @@ def adicionar_exercicio(request, treino_id):
         except (TypeError, ValueError):
             divisao_selecionada = None
 
+    # Somente exercícios com pelo menos uma variação de mídia validada são
+    # oferecidos para nova montagem (filtro no servidor).
     exercicios = (
-        VideoExercicio.objects
-        .all()
+        validador.exercicios_com_variacao_disponivel()
         .prefetch_related("variacoes")
         .order_by("nome")
     )
@@ -1039,6 +1046,62 @@ def adicionar_exercicio(request, treino_id):
         variacao = get_object_or_404(
             VariacaoExercicio, id=variacao_id, exercicio=exercicio
         )
+
+        # O exercício e a variacao devem estar liberados no catálogo (mídia
+        # validada no Cloudinary). Variações indisponíveis nunca são
+        # aceitas em novas seleções, mesmo que o ID seja manipulado.
+        if not validador.exercicio_tem_variacao_disponivel(exercicio):
+            messages.error(
+                request, "Este exercício não está disponível para montagem."
+            )
+            return render(
+                request,
+                "core/adicionar_exercicio.html",
+                {
+                    "treino": treino,
+                    "exercicios": exercicios,
+                    "grupos": grupos,
+                    "divisoes": divisoes,
+                    "divisao_selecionada": divisao_selecionada,
+                },
+            )
+        if not validador.variacao_disponivel(variacao):
+            messages.error(
+                request, "Esta variação não está disponível para montagem."
+            )
+            return render(
+                request,
+                "core/adicionar_exercicio.html",
+                {
+                    "treino": treino,
+                    "exercicios": exercicios,
+                    "grupos": grupos,
+                    "divisoes": divisoes,
+                    "divisao_selecionada": divisao_selecionada,
+                },
+            )
+
+        # Quando o treino possui divisões cadastradas, a seleção de uma
+        # divisão é obrigatória. Isso impede a criação acidental de
+        # ExercicioTreino com divisao=None (órfão) e garante suporte
+        # dinâmico a qualquer quantidade de divisões (A, B, C... N).
+        # A validação ocorre após a verificação de disponibilidade da
+        # variação, de modo que regras de catálogo são avaliadas primeiro.
+        if divisoes.exists() and not divisao_id:
+            messages.error(
+                request, "Selecione uma divisão antes de adicionar o exercício."
+            )
+            return render(
+                request,
+                "core/adicionar_exercicio.html",
+                {
+                    "treino": treino,
+                    "exercicios": exercicios,
+                    "grupos": grupos,
+                    "divisoes": divisoes,
+                    "divisao_selecionada": divisao_selecionada,
+                },
+            )
 
         if divisao_id:
             divisao_selecionada = divisoes.filter(id=divisao_id).first()
@@ -1148,7 +1211,10 @@ def adicionar_exercicio(request, treino_id):
         )
 
         messages.success(request, "Exercício adicionado à divisão.")
-        return redirect("core:editar_treino", treino_id=treino.id)
+        url = reverse("core:editar_treino", kwargs={"treino_id": treino.id})
+        if divisao_selecionada:
+            url += f"?divisao={divisao_selecionada.id}"
+        return redirect(url)
 
     return render(
         request,
@@ -1326,14 +1392,10 @@ def ver_treino(request, token):
             divisao_selecionada = divisoes.filter(id=divisao_id).first()
 
     # Primeira abertura sem parâmetro ou parâmetro inválido: seleciona a
-    # divisão A (case-insensitive). Caso não exista, a primeira divisão
-    # conforme a ordenação do modelo (ordem, id).
+    # primeira divisão conforme a ordenação do modelo (ordem, id), sem
+    # privilegiar artificialmente a divisão "A".
     if divisao_selecionada is None and divisoes.exists() and not modo_todos:
-        divisao_a = divisoes.filter(nome__iexact="a").first()
-        if divisao_a is not None:
-            divisao_selecionada = divisao_a
-        else:
-            divisao_selecionada = divisoes.first()
+        divisao_selecionada = divisoes.first()
 
     # Exercícios da área principal, sem duplicação com a seção "Sem divisão".
     if divisao_selecionada is not None:

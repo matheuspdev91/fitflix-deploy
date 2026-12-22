@@ -1484,7 +1484,9 @@ class TestAdicionarExercicioDivisaoTests(TestCase):
         self.variacao = VariacaoExercicio.objects.create(
             exercicio=self.exercicio,
             nome="Musculação",
-            gif="",
+            # Variação com mídia validada no Cloudinary (GIF existente), de modo
+            # que o exercício esteja disponível para nova montagem (PDF-06.3).
+            gif="fitflix/gifs-calistenia/agachamento",
         )
         self.divisao = DivisaoTreino.objects.create(
             treino=self.treino, nome="Div A", ordem=1

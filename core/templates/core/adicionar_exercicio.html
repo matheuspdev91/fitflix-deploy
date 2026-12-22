@@ -132,14 +132,22 @@
                                 </div>
                                 <div class="fitflix-field-group">
                                     <label for="divisao">Divisão de destino</label>
-                                    <select name="divisao" id="divisao" class="form-control">
-                                        <option value="">Sem divisão</option>
+                                    <select name="divisao" id="divisao" class="form-control" required>
+                                        {% if divisoes %}
                                         {% for divisao in divisoes %}
                                         <option value="{{ divisao.id }}" {% if divisao_selecionada and divisao_selecionada.id == divisao.id %}selected{% endif %}>
                                             {{ divisao.nome }}
                                         </option>
                                         {% endfor %}
+                                        {% else %}
+                                        <option value="">Nenhuma divisão cadastrada para este treino</option>
+                                        {% endif %}
                                     </select>
+                                    {% if not divisoes %}
+                                    <p class="ff-config-copy" style="color:var(--color-text-muted);font-size:0.8125rem;margin-top:0.25rem;">
+                                        Crie uma divisão para este treino antes de adicionar exercícios.
+                                    </p>
+                                    {% endif %}
                                 </div>
                             </div>
 
@@ -268,6 +276,20 @@ chips.forEach(chip => {
             preview.style.display = "none";
         }
     });
+
+    // Impede submissão sem divisão válida quando houver divisões cadastradas.
+    const addForm = document.querySelector(".ff-add-exercise-form");
+    const divisaoSelect = document.getElementById("divisao");
+    if (addForm && divisaoSelect) {
+        addForm.addEventListener("submit", function (e) {
+            if (!divisaoSelect.value) {
+                e.preventDefault();
+                alert("Selecione uma divisão antes de adicionar o exercício.");
+                divisaoSelect.focus();
+                return false;
+            }
+        });
+    }
 });
 </script>
 
